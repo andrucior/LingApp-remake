@@ -3,239 +3,925 @@
 
 // ignore_for_file: unused_import, unused_element, unnecessary_import, duplicate_ignore, invalid_use_of_internal_member, annotate_overrides, non_constant_identifier_names, curly_braces_in_flow_control_structures, prefer_const_literals_to_create_immutables, unused_field
 
+import 'api/error.dart';
+import 'api/generation.dart';
 import 'api/simple.dart';
+import 'api/store.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'frb_generated.dart';
-import 'frb_generated.io.dart'
-    if (dart.library.js_interop) 'frb_generated.web.dart';
+import 'frb_generated.io.dart' if (dart.library.js_interop) 'frb_generated.web.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-/// Main entrypoint of the Rust API
-class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
-  @internal
-  static final instance = RustLib._();
 
-  RustLib._();
+                /// Main entrypoint of the Rust API
+                class RustLib extends BaseEntrypoint<RustLibApi, RustLibApiImpl, RustLibWire> {
+                  @internal
+                  static final instance = RustLib._();
 
-  /// Initialize flutter_rust_bridge
-  static Future<void> init({
-    RustLibApi? api,
-    BaseHandler? handler,
-    ExternalLibrary? externalLibrary,
-    bool forceSameCodegenVersion = true,
-  }) async {
-    await instance.initImpl(
-      api: api,
-      handler: handler,
-      externalLibrary: externalLibrary,
-      forceSameCodegenVersion: forceSameCodegenVersion,
-    );
-  }
+                  RustLib._();
 
-  /// Initialize flutter_rust_bridge in mock mode.
-  /// No libraries for FFI are loaded.
-  static void initMock({
-    required RustLibApi api,
-  }) {
-    instance.initMockImpl(
-      api: api,
-    );
-  }
+                  /// Initialize flutter_rust_bridge
+                  static Future<void> init({
+                    RustLibApi? api,
+                    BaseHandler? handler,
+                    ExternalLibrary? externalLibrary,
+                    bool forceSameCodegenVersion = true,
+                  }) async {
+                    await instance.initImpl(
+                      api: api,
+                      handler: handler,
+                      externalLibrary: externalLibrary,
+                      forceSameCodegenVersion: forceSameCodegenVersion,
+                    );
+                  }
 
-  /// Dispose flutter_rust_bridge
-  ///
-  /// The call to this function is optional, since flutter_rust_bridge (and everything else)
-  /// is automatically disposed when the app stops.
-  static void dispose() => instance.disposeImpl();
+                  /// Initialize flutter_rust_bridge in mock mode.
+                  /// No libraries for FFI are loaded.
+                  static void initMock({
+                    required RustLibApi api,
+                  }) {
+                    instance.initMockImpl(
+                      api: api,
+                    );
+                  }
 
-  @override
-  ApiImplConstructor<RustLibApiImpl, RustLibWire> get apiImplConstructor =>
-      RustLibApiImpl.new;
+                  /// Dispose flutter_rust_bridge
+                  ///
+                  /// The call to this function is optional, since flutter_rust_bridge (and everything else)
+                  /// is automatically disposed when the app stops.
+                  static void dispose() => instance.disposeImpl();
 
-  @override
-  WireConstructor<RustLibWire> get wireConstructor =>
-      RustLibWire.fromExternalLibrary;
+                  @override
+                  ApiImplConstructor<RustLibApiImpl, RustLibWire> get apiImplConstructor => RustLibApiImpl.new;
 
-  @override
-  Future<void> executeRustInitializers() async {
-    await api.crateApiSimpleInitApp();
-  }
+                  @override
+                  WireConstructor<RustLibWire> get wireConstructor => RustLibWire.fromExternalLibrary;
 
-  @override
-  ExternalLibraryLoaderConfig get defaultExternalLibraryLoaderConfig =>
-      kDefaultExternalLibraryLoaderConfig;
+                  @override
+                  Future<void> executeRustInitializers() async {
+                    await api.crateApiSimpleInitApp();
 
-  @override
-  String get codegenVersion => '2.12.0';
+                  }
 
-  @override
-  int get rustContentHash => -1918914929;
+                  @override
+                  ExternalLibraryLoaderConfig get defaultExternalLibraryLoaderConfig => kDefaultExternalLibraryLoaderConfig;
 
-  static const kDefaultExternalLibraryLoaderConfig =
-      ExternalLibraryLoaderConfig(
-    stem: 'llm_engine',
-    ioDirectory: 'rust/target/release/',
-    webPrefix: 'pkg/',
-    wasmBindgenName: 'wasm_bindgen',
-  );
-}
+                  @override
+                  String get codegenVersion => '2.12.0';
 
-abstract class RustLibApi extends BaseApi {
-  String crateApiSimpleGreet({required String name});
+                  @override
+                  int get rustContentHash => 2049260368;
 
-  Future<void> crateApiSimpleInitApp();
-}
+                  static const kDefaultExternalLibraryLoaderConfig = ExternalLibraryLoaderConfig(
+                    stem: 'llm_engine',
+                    ioDirectory: 'rust/target/release/',
+                    webPrefix: 'pkg/',
+                    wasmBindgenName: 'wasm_bindgen',
+                  );
+                }
+                
 
-class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
-  RustLibApiImpl({
-    required super.handler,
-    required super.wire,
-    required super.generalizedFrbRustBinding,
-    required super.portManager,
-  });
+                abstract class RustLibApi extends BaseApi {
+                  ModelStore crateApiGenerationMockLlmEngineAutoAccessorGetModelStore({required MockLlmEngine that });
 
-  @override
-  String crateApiSimpleGreet({required String name}) {
-    return handler.executeSync(SyncTask(
-      callFfi: () {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        sse_encode_String(name, serializer);
-        return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_String,
-        decodeErrorData: null,
-      ),
-      constMeta: kCrateApiSimpleGreetConstMeta,
-      argValues: [name],
-      apiImpl: this,
-    ));
-  }
+void crateApiGenerationMockLlmEngineAutoAccessorSetModelStore({required MockLlmEngine that , required ModelStore modelStore });
 
-  TaskConstMeta get kCrateApiSimpleGreetConstMeta => const TaskConstMeta(
-        debugName: "greet",
-        argNames: ["name"],
-      );
+Stream<String> crateApiGenerationMockLlmEngineGenerate({required MockLlmEngine that , required String prompt , required GenerationParams params });
 
-  @override
-  Future<void> crateApiSimpleInitApp() {
-    return handler.executeNormal(NormalTask(
-      callFfi: (port_) {
-        final serializer = SseSerializer(generalizedFrbRustBinding);
-        pdeCallFfi(generalizedFrbRustBinding, serializer,
-            funcId: 2, port: port_);
-      },
-      codec: SseCodec(
-        decodeSuccessData: sse_decode_unit,
-        decodeErrorData: null,
-      ),
-      constMeta: kCrateApiSimpleInitAppConstMeta,
-      argValues: [],
-      apiImpl: this,
-    ));
-  }
+Future<MockLlmEngine> crateApiGenerationMockLlmEngineNew({required ModelStore modelStore });
 
-  TaskConstMeta get kCrateApiSimpleInitAppConstMeta => const TaskConstMeta(
-        debugName: "init_app",
-        argNames: [],
-      );
+Future<ModelStore> crateApiStoreModelStoreDefault();
 
-  @protected
-  String dco_decode_String(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as String;
-  }
+Future<Model> crateApiStoreModelStoreGetModel({required ModelStore that });
 
-  @protected
-  Uint8List dco_decode_list_prim_u_8_strict(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as Uint8List;
-  }
+Future<bool> crateApiStoreModelStoreIsModelLoaded({required ModelStore that });
 
-  @protected
-  int dco_decode_u_8(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return raw as int;
-  }
+Future<void> crateApiStoreModelStoreLoadModel({required ModelStore that , required String path });
 
-  @protected
-  void dco_decode_unit(dynamic raw) {
-    // Codec=Dco (DartCObject based), see doc to use other codecs
-    return;
-  }
+Future<ModelStore> crateApiStoreModelStoreNew();
 
-  @protected
-  String sse_decode_String(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var inner = sse_decode_list_prim_u_8_strict(deserializer);
-    return utf8.decoder.convert(inner);
-  }
+Future<void> crateApiStoreModelStoreUnloadModel({required ModelStore that });
 
-  @protected
-  Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    var len_ = sse_decode_i_32(deserializer);
-    return deserializer.buffer.getUint8List(len_);
-  }
+Future<String> crateApiStoreModelName({required Model that });
 
-  @protected
-  int sse_decode_u_8(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8();
-  }
+Future<Stream<String>> crateApiSimpleGenerate({required String prompt , required double temperature , required double topP , required int maxTokens , required int contextSize });
 
-  @protected
-  void sse_decode_unit(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-  }
+String crateApiSimpleGreet({required String name });
 
-  @protected
-  int sse_decode_i_32(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getInt32();
-  }
+Future<void> crateApiSimpleInitApp();
 
-  @protected
-  bool sse_decode_bool(SseDeserializer deserializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    return deserializer.buffer.getUint8() != 0;
-  }
+void crateApiSimpleInitializeEngine();
 
-  @protected
-  void sse_encode_String(String self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer);
-  }
+void crateApiSimpleLoadModel({required String path });
 
-  @protected
-  void sse_encode_list_prim_u_8_strict(
-      Uint8List self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    sse_encode_i_32(self.length, serializer);
-    serializer.buffer.putUint8List(self);
-  }
+void crateApiSimpleUnloadModel();
 
-  @protected
-  void sse_encode_u_8(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self);
-  }
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_MockLlmEngine;
 
-  @protected
-  void sse_encode_unit(void self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-  }
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_MockLlmEngine;
 
-  @protected
-  void sse_encode_i_32(int self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putInt32(self);
-  }
+CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_MockLlmEnginePtr;
 
-  @protected
-  void sse_encode_bool(bool self, SseSerializer serializer) {
-    // Codec=Sse (Serialization based), see doc to use other codecs
-    serializer.buffer.putUint8(self ? 1 : 0);
-  }
-}
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_Model;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_Model;
+
+CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_ModelPtr;
+
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_ModelStore;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_ModelStore;
+
+CrossPlatformFinalizerArg get rust_arc_decrement_strong_count_ModelStorePtr;
+
+
+                }
+                
+
+                class RustLibApiImpl extends RustLibApiImplPlatform implements RustLibApi {
+                  RustLibApiImpl({
+                    required super.handler,
+                    required super.wire,
+                    required super.generalizedFrbRustBinding,
+                    required super.portManager,
+                  });
+
+                  @override ModelStore crateApiGenerationMockLlmEngineAutoAccessorGetModelStore({required MockLlmEngine that })  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(that, serializer);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 1)!;
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiGenerationMockLlmEngineAutoAccessorGetModelStoreConstMeta,
+            argValues: [that],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiGenerationMockLlmEngineAutoAccessorGetModelStoreConstMeta => const TaskConstMeta(
+            debugName: "MockLlmEngine_auto_accessor_get_model_store",
+            argNames: ["that"],
+        );
+        
+
+@override void crateApiGenerationMockLlmEngineAutoAccessorSetModelStore({required MockLlmEngine that , required ModelStore modelStore })  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(that, serializer);
+sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(modelStore, serializer);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 2)!;
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiGenerationMockLlmEngineAutoAccessorSetModelStoreConstMeta,
+            argValues: [that, modelStore],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiGenerationMockLlmEngineAutoAccessorSetModelStoreConstMeta => const TaskConstMeta(
+            debugName: "MockLlmEngine_auto_accessor_set_model_store",
+            argNames: ["that", "modelStore"],
+        );
+        
+
+@override Stream<String> crateApiGenerationMockLlmEngineGenerate({required MockLlmEngine that , required String prompt , required GenerationParams params })  { 
+            final sink = RustStreamSink<String>();
+            unawaited(handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(that, serializer);
+sse_encode_String(prompt, serializer);
+sse_encode_box_autoadd_generation_params(params, serializer);
+sse_encode_StreamSink_String_Sse(sink, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 3, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_llm_error,
+        )
+        ,
+            constMeta: kCrateApiGenerationMockLlmEngineGenerateConstMeta,
+            argValues: [that, prompt, params, sink],
+            apiImpl: this,
+        )));
+            return sink.stream;
+             }
+
+
+        TaskConstMeta get kCrateApiGenerationMockLlmEngineGenerateConstMeta => const TaskConstMeta(
+            debugName: "MockLlmEngine_generate",
+            argNames: ["that", "prompt", "params", "sink"],
+        );
+        
+
+@override Future<MockLlmEngine> crateApiGenerationMockLlmEngineNew({required ModelStore modelStore })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(modelStore, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 4, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiGenerationMockLlmEngineNewConstMeta,
+            argValues: [modelStore],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiGenerationMockLlmEngineNewConstMeta => const TaskConstMeta(
+            debugName: "MockLlmEngine_new",
+            argNames: ["modelStore"],
+        );
+        
+
+@override Future<ModelStore> crateApiStoreModelStoreDefault()  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 5, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiStoreModelStoreDefaultConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiStoreModelStoreDefaultConstMeta => const TaskConstMeta(
+            debugName: "ModelStore_default",
+            argNames: [],
+        );
+        
+
+@override Future<Model> crateApiStoreModelStoreGetModel({required ModelStore that })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(that, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 6, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel,
+          decodeErrorData: sse_decode_llm_error,
+        )
+        ,
+            constMeta: kCrateApiStoreModelStoreGetModelConstMeta,
+            argValues: [that],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiStoreModelStoreGetModelConstMeta => const TaskConstMeta(
+            debugName: "ModelStore_get_model",
+            argNames: ["that"],
+        );
+        
+
+@override Future<bool> crateApiStoreModelStoreIsModelLoaded({required ModelStore that })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(that, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 7, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_bool,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiStoreModelStoreIsModelLoadedConstMeta,
+            argValues: [that],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiStoreModelStoreIsModelLoadedConstMeta => const TaskConstMeta(
+            debugName: "ModelStore_is_model_loaded",
+            argNames: ["that"],
+        );
+        
+
+@override Future<void> crateApiStoreModelStoreLoadModel({required ModelStore that , required String path })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(that, serializer);
+sse_encode_String(path, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 8, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: sse_decode_llm_error,
+        )
+        ,
+            constMeta: kCrateApiStoreModelStoreLoadModelConstMeta,
+            argValues: [that, path],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiStoreModelStoreLoadModelConstMeta => const TaskConstMeta(
+            debugName: "ModelStore_load_model",
+            argNames: ["that", "path"],
+        );
+        
+
+@override Future<ModelStore> crateApiStoreModelStoreNew()  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 9, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiStoreModelStoreNewConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiStoreModelStoreNewConstMeta => const TaskConstMeta(
+            debugName: "ModelStore_new",
+            argNames: [],
+        );
+        
+
+@override Future<void> crateApiStoreModelStoreUnloadModel({required ModelStore that })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(that, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 10, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiStoreModelStoreUnloadModelConstMeta,
+            argValues: [that],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiStoreModelStoreUnloadModelConstMeta => const TaskConstMeta(
+            debugName: "ModelStore_unload_model",
+            argNames: ["that"],
+        );
+        
+
+@override Future<String> crateApiStoreModelName({required Model that })  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(that, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 11, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiStoreModelNameConstMeta,
+            argValues: [that],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiStoreModelNameConstMeta => const TaskConstMeta(
+            debugName: "Model_name",
+            argNames: ["that"],
+        );
+        
+
+@override Future<Stream<String>> crateApiSimpleGenerate({required String prompt , required double temperature , required double topP , required int maxTokens , required int contextSize }) async  { 
+            final sink = RustStreamSink<String>();
+            await handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(prompt, serializer);
+sse_encode_f_32(temperature, serializer);
+sse_encode_f_32(topP, serializer);
+sse_encode_i_32(maxTokens, serializer);
+sse_encode_i_32(contextSize, serializer);
+sse_encode_StreamSink_String_Sse(sink, serializer);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 12, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiSimpleGenerateConstMeta,
+            argValues: [prompt, temperature, topP, maxTokens, contextSize, sink],
+            apiImpl: this,
+        ));
+            return sink.stream;
+             }
+
+
+        TaskConstMeta get kCrateApiSimpleGenerateConstMeta => const TaskConstMeta(
+            debugName: "generate",
+            argNames: ["prompt", "temperature", "topP", "maxTokens", "contextSize", "sink"],
+        );
+        
+
+@override String crateApiSimpleGreet({required String name })  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(name, serializer);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 13)!;
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_String,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiSimpleGreetConstMeta,
+            argValues: [name],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiSimpleGreetConstMeta => const TaskConstMeta(
+            debugName: "greet",
+            argNames: ["name"],
+        );
+        
+
+@override Future<void> crateApiSimpleInitApp()  { return handler.executeNormal(NormalTask(
+            callFfi: (port_) {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 14, port: port_);
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiSimpleInitAppConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiSimpleInitAppConstMeta => const TaskConstMeta(
+            debugName: "init_app",
+            argNames: [],
+        );
+        
+
+@override void crateApiSimpleInitializeEngine()  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 15)!;
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiSimpleInitializeEngineConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiSimpleInitializeEngineConstMeta => const TaskConstMeta(
+            debugName: "initialize_engine",
+            argNames: [],
+        );
+        
+
+@override void crateApiSimpleLoadModel({required String path })  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);sse_encode_String(path, serializer);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 16)!;
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiSimpleLoadModelConstMeta,
+            argValues: [path],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiSimpleLoadModelConstMeta => const TaskConstMeta(
+            debugName: "load_model",
+            argNames: ["path"],
+        );
+        
+
+@override void crateApiSimpleUnloadModel()  { return handler.executeSync(SyncTask(
+            callFfi: () {
+              
+            final serializer = SseSerializer(generalizedFrbRustBinding);
+            return pdeCallFfi(generalizedFrbRustBinding, serializer, funcId: 17)!;
+            
+            },
+            codec: 
+        SseCodec(
+          decodeSuccessData: sse_decode_unit,
+          decodeErrorData: null,
+        )
+        ,
+            constMeta: kCrateApiSimpleUnloadModelConstMeta,
+            argValues: [],
+            apiImpl: this,
+        )); }
+
+
+        TaskConstMeta get kCrateApiSimpleUnloadModelConstMeta => const TaskConstMeta(
+            debugName: "unload_model",
+            argNames: [],
+        );
+        
+
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_MockLlmEngine => wire.rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_MockLlmEngine => wire.rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine;
+
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_Model => wire.rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_Model => wire.rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel;
+
+RustArcIncrementStrongCountFnType get rust_arc_increment_strong_count_ModelStore => wire.rust_arc_increment_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore;
+
+RustArcDecrementStrongCountFnType get rust_arc_decrement_strong_count_ModelStore => wire.rust_arc_decrement_strong_count_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore;
+
+
+
+                  @protected AnyhowException dco_decode_AnyhowException(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return AnyhowException(raw as String); }
+
+@protected MockLlmEngine dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return MockLlmEngineImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected Model dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ModelImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected ModelStore dco_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ModelStoreImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected MockLlmEngine dco_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return MockLlmEngineImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected MockLlmEngine dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return MockLlmEngineImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected Model dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ModelImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected ModelStore dco_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ModelStoreImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected MockLlmEngine dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return MockLlmEngineImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected Model dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ModelImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected ModelStore dco_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return ModelStoreImpl.frbInternalDcoDecode(raw as List<dynamic>); }
+
+@protected RustStreamSink<String> dco_decode_StreamSink_String_Sse(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+throw UnimplementedError(); }
+
+@protected String dco_decode_String(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as String; }
+
+@protected bool dco_decode_bool(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as bool; }
+
+@protected GenerationParams dco_decode_box_autoadd_generation_params(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dco_decode_generation_params(raw); }
+
+@protected double dco_decode_f_32(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as double; }
+
+@protected GenerationParams dco_decode_generation_params(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+final arr = raw as List<dynamic>;
+                if (arr.length != 4) throw Exception('unexpected arr length: expect 4 but see ${arr.length}');
+                return GenerationParams(temperature: dco_decode_f_32(arr[0]),
+topP: dco_decode_f_32(arr[1]),
+maxTokens: dco_decode_i_32(arr[2]),
+contextSize: dco_decode_i_32(arr[3]),); }
+
+@protected int dco_decode_i_32(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as int; }
+
+@protected Uint8List dco_decode_list_prim_u_8_strict(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as Uint8List; }
+
+@protected LlmError dco_decode_llm_error(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+switch (raw[0]) {
+                case 0: return LlmError_ModelNotLoaded();
+case 1: return LlmError_ModelLoadFailed(dco_decode_String(raw[1]),);
+case 2: return LlmError_TokenizationFailed();
+case 3: return LlmError_GenerationCancelled();
+case 4: return LlmError_RuntimeError(dco_decode_String(raw[1]),);
+                default: throw Exception("unreachable");
+            } }
+
+@protected int dco_decode_u_8(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return raw as int; }
+
+@protected void dco_decode_unit(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return; }
+
+@protected BigInt dco_decode_usize(dynamic raw){ // Codec=Dco (DartCObject based), see doc to use other codecs
+return dcoDecodeU64(raw); }
+
+@protected AnyhowException sse_decode_AnyhowException(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_String(deserializer);
+        return AnyhowException(inner); }
+
+@protected MockLlmEngine sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return MockLlmEngineImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected Model sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return ModelImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected ModelStore sse_decode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return ModelStoreImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected MockLlmEngine sse_decode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return MockLlmEngineImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected MockLlmEngine sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return MockLlmEngineImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected Model sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return ModelImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected ModelStore sse_decode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return ModelStoreImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected MockLlmEngine sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return MockLlmEngineImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected Model sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return ModelImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected ModelStore sse_decode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return ModelStoreImpl.frbInternalSseDecode(sse_decode_usize(deserializer), sse_decode_i_32(deserializer)); }
+
+@protected RustStreamSink<String> sse_decode_StreamSink_String_Sse(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+throw UnimplementedError('Unreachable ()'); }
+
+@protected String sse_decode_String(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var inner = sse_decode_list_prim_u_8_strict(deserializer);
+        return utf8.decoder.convert(inner); }
+
+@protected bool sse_decode_bool(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getUint8() != 0; }
+
+@protected GenerationParams sse_decode_box_autoadd_generation_params(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return (sse_decode_generation_params(deserializer)); }
+
+@protected double sse_decode_f_32(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getFloat32(); }
+
+@protected GenerationParams sse_decode_generation_params(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var var_temperature = sse_decode_f_32(deserializer);
+var var_topP = sse_decode_f_32(deserializer);
+var var_maxTokens = sse_decode_i_32(deserializer);
+var var_contextSize = sse_decode_i_32(deserializer);
+return GenerationParams(temperature: var_temperature, topP: var_topP, maxTokens: var_maxTokens, contextSize: var_contextSize); }
+
+@protected int sse_decode_i_32(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getInt32(); }
+
+@protected Uint8List sse_decode_list_prim_u_8_strict(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+var len_ = sse_decode_i_32(deserializer);
+                return deserializer.buffer.getUint8List(len_); }
+
+@protected LlmError sse_decode_llm_error(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+
+            var tag_ = sse_decode_i_32(deserializer);
+            switch (tag_) { case 0: return LlmError_ModelNotLoaded();case 1: var var_field0 = sse_decode_String(deserializer);
+return LlmError_ModelLoadFailed(var_field0);case 2: return LlmError_TokenizationFailed();case 3: return LlmError_GenerationCancelled();case 4: var var_field0 = sse_decode_String(deserializer);
+return LlmError_RuntimeError(var_field0); default: throw UnimplementedError(''); }
+             }
+
+@protected int sse_decode_u_8(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getUint8(); }
+
+@protected void sse_decode_unit(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+ }
+
+@protected BigInt sse_decode_usize(SseDeserializer deserializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+return deserializer.buffer.getBigUint64(); }
+
+@protected void sse_encode_AnyhowException(AnyhowException self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.message, serializer); }
+
+@protected void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(MockLlmEngine self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as MockLlmEngineImpl).frbInternalSseEncode(move: true), serializer); }
+
+@protected void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(Model self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as ModelImpl).frbInternalSseEncode(move: true), serializer); }
+
+@protected void sse_encode_Auto_Owned_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(ModelStore self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as ModelStoreImpl).frbInternalSseEncode(move: true), serializer); }
+
+@protected void sse_encode_Auto_RefMut_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(MockLlmEngine self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as MockLlmEngineImpl).frbInternalSseEncode(move: false), serializer); }
+
+@protected void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(MockLlmEngine self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as MockLlmEngineImpl).frbInternalSseEncode(move: false), serializer); }
+
+@protected void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(Model self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as ModelImpl).frbInternalSseEncode(move: false), serializer); }
+
+@protected void sse_encode_Auto_Ref_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(ModelStore self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as ModelStoreImpl).frbInternalSseEncode(move: false), serializer); }
+
+@protected void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerMockLlmEngine(MockLlmEngine self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as MockLlmEngineImpl).frbInternalSseEncode(move: null), serializer); }
+
+@protected void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModel(Model self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as ModelImpl).frbInternalSseEncode(move: null), serializer); }
+
+@protected void sse_encode_RustOpaque_flutter_rust_bridgefor_generatedRustAutoOpaqueInnerModelStore(ModelStore self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_usize((self as ModelStoreImpl).frbInternalSseEncode(move: null), serializer); }
+
+@protected void sse_encode_StreamSink_String_Sse(RustStreamSink<String> self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_String(self.setupAndSerialize(codec: SseCodec(
+            decodeSuccessData: sse_decode_String,
+            decodeErrorData: sse_decode_AnyhowException,
+        )), serializer); }
+
+@protected void sse_encode_String(String self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_list_prim_u_8_strict(utf8.encoder.convert(self), serializer); }
+
+@protected void sse_encode_bool(bool self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putUint8(self ? 1 : 0); }
+
+@protected void sse_encode_box_autoadd_generation_params(GenerationParams self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_generation_params(self, serializer); }
+
+@protected void sse_encode_f_32(double self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putFloat32(self); }
+
+@protected void sse_encode_generation_params(GenerationParams self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_f_32(self.temperature, serializer);
+sse_encode_f_32(self.topP, serializer);
+sse_encode_i_32(self.maxTokens, serializer);
+sse_encode_i_32(self.contextSize, serializer);
+ }
+
+@protected void sse_encode_i_32(int self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putInt32(self); }
+
+@protected void sse_encode_list_prim_u_8_strict(Uint8List self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+sse_encode_i_32(self.length, serializer);
+                    serializer.buffer.putUint8List(self); }
+
+@protected void sse_encode_llm_error(LlmError self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+switch (self) { case LlmError_ModelNotLoaded(): sse_encode_i_32(0, serializer); case LlmError_ModelLoadFailed(field0: final field0): sse_encode_i_32(1, serializer); sse_encode_String(field0, serializer);
+case LlmError_TokenizationFailed(): sse_encode_i_32(2, serializer); case LlmError_GenerationCancelled(): sse_encode_i_32(3, serializer); case LlmError_RuntimeError(field0: final field0): sse_encode_i_32(4, serializer); sse_encode_String(field0, serializer);
+  } }
+
+@protected void sse_encode_u_8(int self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putUint8(self); }
+
+@protected void sse_encode_unit(void self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+ }
+
+@protected void sse_encode_usize(BigInt self, SseSerializer serializer){ // Codec=Sse (Serialization based), see doc to use other codecs
+serializer.buffer.putBigUint64(self); }
+                }
+                
+
+            @sealed class MockLlmEngineImpl extends RustOpaque implements MockLlmEngine {
+                // Not to be used by end users
+                MockLlmEngineImpl.frbInternalDcoDecode(List<dynamic> wire):
+                    super.frbInternalDcoDecode(wire, _kStaticData);
+
+                // Not to be used by end users
+                MockLlmEngineImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative):
+                    super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+                static final _kStaticData = RustArcStaticData(
+                    rustArcIncrementStrongCount: RustLib.instance.api.rust_arc_increment_strong_count_MockLlmEngine,
+                    rustArcDecrementStrongCount: RustLib.instance.api.rust_arc_decrement_strong_count_MockLlmEngine,
+                    rustArcDecrementStrongCountPtr: RustLib.instance.api.rust_arc_decrement_strong_count_MockLlmEnginePtr,
+                );
+
+                 ModelStore get modelStore=>RustLib.instance.api.crateApiGenerationMockLlmEngineAutoAccessorGetModelStore(that: this, );
+
+
+  set modelStore(ModelStore modelStore)=>RustLib.instance.api.crateApiGenerationMockLlmEngineAutoAccessorSetModelStore(that: this, modelStore: modelStore);
+
+
+/// Generates text as a stream of tokens (as strings).
+///
+/// The generation runs in a dedicated thread to avoid blocking the FFI pool.
+ Stream<String>  generate({required String prompt , required GenerationParams params })=>RustLib.instance.api.crateApiGenerationMockLlmEngineGenerate(that: this, prompt: prompt, params: params);
+
+
+            }
+            @sealed class ModelImpl extends RustOpaque implements Model {
+                // Not to be used by end users
+                ModelImpl.frbInternalDcoDecode(List<dynamic> wire):
+                    super.frbInternalDcoDecode(wire, _kStaticData);
+
+                // Not to be used by end users
+                ModelImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative):
+                    super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+                static final _kStaticData = RustArcStaticData(
+                    rustArcIncrementStrongCount: RustLib.instance.api.rust_arc_increment_strong_count_Model,
+                    rustArcDecrementStrongCount: RustLib.instance.api.rust_arc_decrement_strong_count_Model,
+                    rustArcDecrementStrongCountPtr: RustLib.instance.api.rust_arc_decrement_strong_count_ModelPtr,
+                );
+
+                 Future<String>  name()=>RustLib.instance.api.crateApiStoreModelName(that: this, );
+
+
+            }
+            @sealed class ModelStoreImpl extends RustOpaque implements ModelStore {
+                // Not to be used by end users
+                ModelStoreImpl.frbInternalDcoDecode(List<dynamic> wire):
+                    super.frbInternalDcoDecode(wire, _kStaticData);
+
+                // Not to be used by end users
+                ModelStoreImpl.frbInternalSseDecode(BigInt ptr, int externalSizeOnNative):
+                    super.frbInternalSseDecode(ptr, externalSizeOnNative, _kStaticData);
+
+                static final _kStaticData = RustArcStaticData(
+                    rustArcIncrementStrongCount: RustLib.instance.api.rust_arc_increment_strong_count_ModelStore,
+                    rustArcDecrementStrongCount: RustLib.instance.api.rust_arc_decrement_strong_count_ModelStore,
+                    rustArcDecrementStrongCountPtr: RustLib.instance.api.rust_arc_decrement_strong_count_ModelStorePtr,
+                );
+
+                /// Returns a lightweight handle to the loaded model.
+ Future<Model>  getModel()=>RustLib.instance.api.crateApiStoreModelStoreGetModel(that: this, );
+
+
+ Future<bool>  isModelLoaded()=>RustLib.instance.api.crateApiStoreModelStoreIsModelLoaded(that: this, );
+
+
+/// Loads a GGUF model from a local file path.
+ Future<void>  loadModel({required String path })=>RustLib.instance.api.crateApiStoreModelStoreLoadModel(that: this, path: path);
+
+
+/// Unloads the current model.
+ Future<void>  unloadModel()=>RustLib.instance.api.crateApiStoreModelStoreUnloadModel(that: this, );
+
+
+            }

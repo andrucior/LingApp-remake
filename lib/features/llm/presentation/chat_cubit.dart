@@ -3,10 +3,11 @@ import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:equatable/equatable.dart';
 
-import '../data/chat_engine.dart';
 import '../data/model_repository.dart';
+import '../data/provider_factory.dart';
+import '../domain/chat_model_descriptor.dart';
+import '../domain/chat_provider.dart';
 import '../domain/llm_message.dart';
-import '../domain/model_info.dart';
 
 enum ChatStatus { initial, loading, ready, downloading, generating, failure }
 
@@ -23,9 +24,9 @@ class ChatState extends Equatable {
   });
 
   final ChatStatus status;
-  final List<ModelInfo> availableModels;
-  final ModelInfo? loadedModel;
-  final ModelInfo? selectedModel;
+  final List<ChatModelDescriptor> availableModels;
+  final ChatModelDescriptor? loadedModel;
+  final ChatModelDescriptor? selectedModel;
   final List<LlmMessage> messages;
   final String? errorMessage;
   final double downloadProgress;
@@ -33,9 +34,9 @@ class ChatState extends Equatable {
 
   ChatState copyWith({
     ChatStatus? status,
-    List<ModelInfo>? availableModels,
-    ModelInfo? loadedModel,
-    ModelInfo? selectedModel,
+    List<ChatModelDescriptor>? availableModels,
+    ChatModelDescriptor? loadedModel,
+    ChatModelDescriptor? selectedModel,
     List<LlmMessage>? messages,
     String? errorMessage,
     double? downloadProgress,
@@ -55,25 +56,24 @@ class ChatState extends Equatable {
 
   @override
   List<Object?> get props => [
-        status,
-        availableModels,
-        loadedModel,
-        selectedModel,
-        messages,
-        errorMessage,
-        downloadProgress,
-        isGenerating,
-      ];
+    status,
+    availableModels,
+    loadedModel,
+    selectedModel,
+    messages,
+    errorMessage,
+    downloadProgress,
+    isGenerating,
+  ];
 }
 
 class ChatCubit extends Cubit<ChatState> {
-  ChatCubit({required ChatEngine engine, required ModelRepository repository})
-      : _engine = engine,
-        _repository = repository,
-        super(const ChatState());
+  ChatCubit({required this._providerFactory, required this._repository})
+    : super(const ChatState());
 
-  final ChatEngine _engine;
+  final ProviderFactory _providerFactory;
   final ModelRepository _repository;
+  ChatProvider? _activeProvider;
   StreamSubscription<String>? _generationSubscription;
 
   Future<void> loadAvailableModels() async {
@@ -82,107 +82,113 @@ class ChatCubit extends Cubit<ChatState> {
     try {
       final models = await _repository.fetchAvailableModels();
       emit(state.copyWith(status: ChatStatus.ready, availableModels: models));
-      await _engine.initialize();
+      await _activeProvider?.initialize();
     } catch (error) {
-      emit(state.copyWith(
-        status: ChatStatus.failure,
-        errorMessage: error.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ChatStatus.failure,
+          errorMessage: error.toString(),
+        ),
+      );
     }
   }
 
-  Future<void> selectModel(ModelInfo model) async {
-    emit(state.copyWith(
-      status: ChatStatus.downloading,
-      selectedModel: model,
-      errorMessage: null,
-      downloadProgress: 0,
-    ));
+  Future<void> selectModel(ChatModelDescriptor model) async {
+    emit(
+      state.copyWith(
+        status: ChatStatus.downloading,
+        selectedModel: model,
+        errorMessage: null,
+        downloadProgress: 0,
+      ),
+    );
 
     try {
-      final isDownloaded = await _repository.isModelDownloaded(model);
-      final modelPath = isDownloaded
-          ? await _repository.localModelPath(model)
-          : await _downloadModel(model);
-
-      await _engine.loadModel(modelPath);
-      emit(state.copyWith(
-        status: ChatStatus.ready,
-        loadedModel: model,
-        selectedModel: model,
-        downloadProgress: 0,
-      ));
+      final provider = _providerFactory.forModel(model);
+      _activeProvider = provider;
+      await provider.initialize();
+      await provider.loadModel(
+        model,
+        onProgress: (progress) {
+          emit(state.copyWith(downloadProgress: progress));
+        },
+      );
+      emit(
+        state.copyWith(
+          status: ChatStatus.ready,
+          loadedModel: model,
+          selectedModel: model,
+          downloadProgress: 0,
+        ),
+      );
     } catch (error) {
-      emit(state.copyWith(
-        status: ChatStatus.failure,
-        errorMessage: error.toString(),
-      ));
+      emit(
+        state.copyWith(
+          status: ChatStatus.failure,
+          errorMessage: error.toString(),
+        ),
+      );
     }
-  }
-
-  Future<String> _downloadModel(ModelInfo model) async {
-    const zero = 0;
-    await _repository.downloadModel(model, onProgress: (received, total) {
-      emit(state.copyWith(
-        downloadProgress: total <= zero ? 0 : received / total,
-      ));
-    });
-    return await _repository.localModelPath(model);
   }
 
   Future<void> sendMessage(String text) async {
-    if (state.loadedModel == null || text.trim().isEmpty) {
+    final provider = _activeProvider;
+    if (state.loadedModel == null || provider == null || text.trim().isEmpty) {
       return;
     }
 
-    final userMessage =
-        LlmMessage(role: LlmMessageRole.user, text: text.trim());
-    final assistantMessage =
-        const LlmMessage(role: LlmMessageRole.assistant, text: '');
-    emit(state.copyWith(
-      messages: [...state.messages, userMessage, assistantMessage],
-      isGenerating: true,
-      status: ChatStatus.generating,
-      errorMessage: null,
-    ));
+    final userMessage = LlmMessage(
+      role: LlmMessageRole.user,
+      text: text.trim(),
+    );
+    final assistantMessage = const LlmMessage(
+      role: LlmMessageRole.assistant,
+      text: '',
+    );
+    emit(
+      state.copyWith(
+        messages: [...state.messages, userMessage, assistantMessage],
+        isGenerating: true,
+        status: ChatStatus.generating,
+        errorMessage: null,
+      ),
+    );
 
     await _generationSubscription?.cancel();
-    _generationSubscription =
-        _engine.generate(text.trim(), const GenParams()).listen(
-      (chunk) {
-        final currentMessages = [
-          ...state.messages,
-          userMessage,
-          assistantMessage
-        ];
-        final last = currentMessages.removeLast();
-        final updated = last.copyWith(text: last.text + chunk);
-        emit(state.copyWith(messages: [...currentMessages, updated]));
-      },
-      onError: (error) {
-        emit(state.copyWith(
-          status: ChatStatus.failure,
-          errorMessage: error.toString(),
-          isGenerating: false,
-        ));
-      },
-      onDone: () {
-        emit(state.copyWith(
-          status: ChatStatus.ready,
-          isGenerating: false,
-        ));
-      },
-      cancelOnError: true,
-    );
+    _generationSubscription = provider
+        .generate(
+          ChatRequest(
+            messages: [...state.messages, userMessage, assistantMessage],
+            params: const ChatParams(),
+          ),
+        )
+        .listen(
+          (chunk) {
+            final currentMessages = [...state.messages];
+            final last = currentMessages.removeLast();
+            currentMessages.add(last.copyWith(text: last.text + chunk));
+            emit(state.copyWith(messages: currentMessages));
+          },
+          onError: (error) {
+            emit(
+              state.copyWith(
+                status: ChatStatus.failure,
+                errorMessage: error.toString(),
+                isGenerating: false,
+              ),
+            );
+          },
+          onDone: () {
+            emit(state.copyWith(status: ChatStatus.ready, isGenerating: false));
+          },
+          cancelOnError: true,
+        );
   }
 
   void cancelGeneration() {
-    _engine.cancel();
+    _activeProvider?.cancel();
     _generationSubscription?.cancel();
-    emit(state.copyWith(
-      status: ChatStatus.ready,
-      isGenerating: false,
-    ));
+    emit(state.copyWith(status: ChatStatus.ready, isGenerating: false));
   }
 
   @override

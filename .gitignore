@@ -89,6 +89,9 @@ captures/
 .idea/libraries
 .idea/caches
 
+# Agent Artifacts
+.artifacts/
+
 # Keystore files
 # Uncomment the following line if you do not want to check your keystore files in.
 #*.jks
@@ -335,3 +338,5 @@ http-client.private.env.json
 
 # Github Copilot persisted session migrations, see: https://github.com/microsoft/copilot-intellij-feedback/issues/712#issuecomment-3322062215
 **/debug/**
+
+**.g.dart

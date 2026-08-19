@@ -6,5 +6,26 @@
 import '../frb_generated.dart';
 import 'package:flutter_rust_bridge/flutter_rust_bridge_for_generated.dart';
 
-String greet({required String name}) =>
-    RustLib.instance.api.crateApiSimpleGreet(name: name);
+
+            // These functions are ignored because they are not marked as `pub`: `llm_engine`
+
+
+            String  greet({required String name }) => RustLib.instance.api.crateApiSimpleGreet(name: name);
+
+/// Initializes the LLM engine.
+void  initializeEngine() => RustLib.instance.api.crateApiSimpleInitializeEngine();
+
+/// Loads a model from a file path.
+void  loadModel({required String path }) => RustLib.instance.api.crateApiSimpleLoadModel(path: path);
+
+/// Unloads the currently loaded model.
+void  unloadModel() => RustLib.instance.api.crateApiSimpleUnloadModel();
+
+/// Generates text from a prompt as a stream of string chunks.
+///
+/// The stream produces tokens (as strings) one at a time until generation
+/// completes or the stream is cancelled.
+Future<Stream<String>>  generate({required String prompt , required double temperature , required double topP , required int maxTokens , required int contextSize }) => RustLib.instance.api.crateApiSimpleGenerate(prompt: prompt, temperature: temperature, topP: topP, maxTokens: maxTokens, contextSize: contextSize);
+
+            
+            

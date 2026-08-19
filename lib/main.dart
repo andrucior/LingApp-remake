@@ -6,6 +6,7 @@ import 'app/app.dart';
 import 'core/di/injection.dart';
 import 'core/logging/app_logger.dart';
 import 'firebase_options.dart';
+import 'src/rust/frb_generated.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -13,6 +14,7 @@ Future<void> main() async {
   final logger = AppLogger.feature('bootstrap');
 
   try {
+    await RustLib.init();
     await Firebase.initializeApp(
       options: DefaultFirebaseOptions.currentPlatform,
     );

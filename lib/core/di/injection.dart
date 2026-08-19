@@ -7,7 +7,10 @@ import '../../auth_service.dart';
 import '../../features/flashcards/data/flashcard_repository.dart';
 import '../../features/flashcards/presentation/flashcard_bloc.dart';
 import '../../features/llm/data/chat_engine.dart';
+import '../../features/llm/data/local_model_provider.dart';
 import '../../features/llm/data/model_repository.dart';
+import '../../features/llm/data/native_chat_engine.dart';
+import '../../features/llm/data/provider_factory.dart';
 import '../../features/llm/presentation/chat_cubit.dart';
 import '../../features/music/data/music_repository.dart';
 import '../../features/music/presentation/music_search_bloc.dart';
@@ -43,9 +46,18 @@ Future<void> configureDependencies() async {
       () => BackendVideoRepository(api: locator.get<LearningApi>()),
     )
     ..registerLazySingleton<ModelRepository>(
-      () => ModelRepository(locator.get<Dio>()),
+      () => DioModelRepository(locator.get<Dio>()),
     )
-    ..registerLazySingleton<ChatEngine>(() => StubChatEngine())
+    ..registerLazySingleton<ChatEngine>(() => NativeChatEngine())
+    ..registerLazySingleton<LocalModelProvider>(
+      () => LocalModelProvider(
+        engine: locator.get<ChatEngine>(),
+        repository: locator.get<ModelRepository>(),
+      ),
+    )
+    ..registerLazySingleton<ProviderFactory>(
+      () => ProviderFactory(localProvider: locator.get<LocalModelProvider>()),
+    )
     ..registerFactory<FlashcardBloc>(
       () => FlashcardBloc(locator.get<FlashcardRepository>()),
     )
@@ -57,7 +69,7 @@ Future<void> configureDependencies() async {
     )
     ..registerLazySingleton<ChatCubit>(
       () => ChatCubit(
-        engine: locator.get<ChatEngine>(),
+        providerFactory: locator.get<ProviderFactory>(),
         repository: locator.get<ModelRepository>(),
       ),
     );

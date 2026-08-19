@@ -12,14 +12,14 @@ abstract class LearningApi {
   factory LearningApi(Dio dio, {String? baseUrl}) = _LearningApi;
 
   @GET('/search_videos')
-  Future<List<dynamic>> searchVideos({
+  Future<dynamic> searchVideos({
     @Query('query') required String query,
     @Query('language') required String language,
     @Query('max_results') required int maxResults,
   });
 
   @GET('/search_tracks')
-  Future<List<dynamic>> searchTracks({
+  Future<dynamic> searchTracks({
     @Query('user_id') required String userId,
     @Query('query') required String query,
     @Query('language') required String language,

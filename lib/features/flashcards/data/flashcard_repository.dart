@@ -14,11 +14,7 @@ abstract interface class FlashcardRepository {
 }
 
 class FirestoreFlashcardRepository implements FlashcardRepository {
-  FirestoreFlashcardRepository({
-    required FirebaseAuth auth,
-    required FirebaseFirestore firestore,
-  })  : _auth = auth,
-        _firestore = firestore;
+  FirestoreFlashcardRepository({required this._auth, required this._firestore});
 
   final FirebaseAuth _auth;
   final FirebaseFirestore _firestore;
@@ -35,14 +31,16 @@ class FirestoreFlashcardRepository implements FlashcardRepository {
   @override
   Future<List<Flashcard>> fetch() async {
     final snapshot = await _collection.get();
-    return snapshot.docs.map((doc) {
-      final data = doc.data();
-      return Flashcard(
-        id: doc.id,
-        caption: data['caption'] as String? ?? '',
-        translation: data['translation'] as String? ?? '',
-      );
-    }).toList(growable: false);
+    return snapshot.docs
+        .map((doc) {
+          final data = doc.data();
+          return Flashcard(
+            id: doc.id,
+            caption: data['caption'] as String? ?? '',
+            translation: data['translation'] as String? ?? '',
+          );
+        })
+        .toList(growable: false);
   }
 
   @override

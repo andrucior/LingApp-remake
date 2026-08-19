@@ -53,7 +53,8 @@ presentation/                 (unchanged contract)
 ```dart
 abstract class ChatProvider {
   Future<void> initialize();
-  Future<void> loadModel(ChatModelDescriptor model);
+  Future<void> loadModel(ChatModelDescriptor model,
+      {void Function(double progress)? onProgress});
   Future<void> unloadModel();
   Stream<String> generate(ChatRequest request);
   void cancel();
@@ -67,41 +68,51 @@ abstract class ChatProvider {
 - `loadModel` takes a **`ChatModelDescriptor`**, not a path. This is the key
   generalization.
 
-### 3.2 `ChatModelDescriptor` (replaces `ModelInfo`)
+### 3.2 `ChatModelDescriptor` (sealed local/remote types)
+
+`ModelInfo` was replaced by a `sealed class ChatModelDescriptor` with two
+concrete subtypes. Because the two kinds expose different data, the compiler
+enforces that local-only fields are only reachable on a local model — no
+nullable fields, no `!`. An exhaustive `switch` routes by concrete type.
 
 ```dart
 enum ChatModelBackend { local, remote }
 
-class ChatModelDescriptor {
-  final String id;              // stable identifier, e.g. "gemma-3-1b-it"
+sealed class ChatModelDescriptor {
+  final String id;            // stable identifier, e.g. "gemma-3-1b-it"
   final String name;
-  final ChatModelBackend backend;
-  // local fields (nullable when remote)
-  final String? fileUrl;        // download source
-  final String? sha256;
-  final int? sizeBytes;
-  // remote fields (nullable when local)
-  final String? remoteModelId;  // e.g. "my-ft-model-v3"
-  final String? baseUrl;        // optional override
-  final String? apiKeyEnv;      // key name, never the value
   final int contextLength;
-  final String? chatTemplate;   // optional, for remote / fine-tuned
+  final String? chatTemplate; // shared optional field
+  ChatModelBackend get backend;
+  factory ChatModelDescriptor.fromJson(Map<String, dynamic> json); // picks subtype
+}
+
+class LocalChatModelDescriptor extends ChatModelDescriptor {
+  final String fileUrl; // non-null: download source
+  final String sha256;
+  final int sizeBytes;
+  String get fileName;
+}
+
+class RemoteChatModelDescriptor extends ChatModelDescriptor {
+  final String remoteModelId;      // e.g. "my-ft-model-v3"
+  final String? baseUrl;           // optional override
+  final String? apiKeyEnv;         // key name, never the value
 }
 ```
 
-`ModelInfo` becomes `ChatModelDescriptor` (or gains a `backend` field plus
-optional remote fields). A single manifest (`model_manifest.json`) lists
-both kinds; each entry self-describes how to run it. **This is the core of
-"easy switching"**: the picker shows all entries, the factory reads `backend`,
-and routes accordingly.
+A single manifest (`model_manifest.json`) lists both kinds; each entry
+self-describes how to run it. **This is the core of "easy switching"**: the
+picker shows all entries, the factory switches on the concrete kind, and
+routes accordingly.
 
 ### 3.3 Provider factory (the switchboard)
 
 ```dart
-ChatProvider providerFor(ChatModelDescriptor m) => switch (m.backend) {
-  ChatModelBackend.local  => locator.get<LocalModelProvider>(),
-  ChatModelBackend.remote => locator.get<RemoteChatProvider>(),
-};
+ChatProvider forModel(ChatModelDescriptor m) {
+  if (m is LocalChatModelDescriptor) return localProvider;
+  return remoteProvider ?? throw UnsupportedError('...');
+}
 ```
 
 - `LocalModelProvider` = current `ChatEngine` (FRB / llama.cpp) +
@@ -155,20 +166,22 @@ overbuild the FFI — one `generate` + handle is enough.
 ## 6. Implementation phases
 
 ### Phase 0 — Stable manifest & domain model (foundation)
-- [ ] Add `backend` + remote fields to the model model; introduce
-      `ChatModelBackend`.
-- [ ] Rename/generalize `ModelInfo` → `ChatModelDescriptor` (update
-      `ModelRepository`, manifest parsing).
-- [ ] Introduce `ChatProvider`, `ChatRequest`, `ChatParams` in domain.
-- [ ] Tests: descriptor JSON round-trip; local-vs-remote discrimination.
+- [x] Introduce `ChatModelBackend`; replace nullable `ModelInfo` with a
+      `sealed` local/remote `ChatModelDescriptor`.
+- [x] Generalize `ModelInfo` → `ChatModelDescriptor` (update `ModelRepository`,
+      manifest parsing).
+- [x] Introduce `ChatProvider`, `ChatRequest`, `ChatParams` in domain.
+- [x] Tests: descriptor JSON round-trip; local-vs-remote discrimination.
 
 ### Phase 1 — Local path (unblocks existing UI)
 - [ ] Implement the Rust generation loop (`generate`); run
       `cargo fmt/clippy/test`.
 - [ ] Regenerate FRB bindings (`flutter_rust_bridge_codegen generate`).
-- [ ] Implement `LocalModelProvider` wrapping the FRB engine + download logic.
-- [ ] Implement `ProviderFactory`; wire the `local` branch.
-- [ ] Refactor `ChatCubit` to use `ChatProvider`; keep the UI as-is.
+- [x] Implement `LocalModelProvider` (adapts `ChatEngine` + download logic to
+      the provider contract).
+- [x] Implement `ProviderFactory`; wire the `local` branch.
+- [x] Refactor `ChatCubit` to use `ChatProvider` via the factory; keep UI
+      as-is.
 - [ ] Widget/integration smoke test on device (load Gemma-3-1B, send message).
 
 ### Phase 2 — Remote path

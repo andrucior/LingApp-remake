@@ -228,7 +228,7 @@ class _ChatViewState extends State<_ChatView> {
                   return ListTile(
                     title: Text(model.name),
                     subtitle: Text(
-                        '${model.architecture} • ${model.contextLength} tokenów'),
+                        '${model.id} • ${model.contextLength} tokenów'),
                     trailing: isSelected
                         ? const Icon(Icons.check_circle, color: Colors.green)
                         : null,
