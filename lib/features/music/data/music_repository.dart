@@ -33,7 +33,7 @@ class BackendMusicRepository implements MusicRepository {
       userId: userId,
       query: query,
       language: language,
-    );
+    ) as List<Object?>;
     return result
         .whereType<Map<String, dynamic>>()
         .map(SongDto.fromJson)

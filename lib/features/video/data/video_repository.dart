@@ -17,7 +17,7 @@ class BackendVideoRepository implements VideoRepository {
       query: query,
       language: language,
       maxResults: AppConfig.searchResultLimit,
-    );
+    ) as List<Object?>;
     return result
         .whereType<Map<String, dynamic>>()
         .map(VideoSearchDto.fromJson)

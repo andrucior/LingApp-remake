@@ -49,7 +49,7 @@ class _LearningApi implements LearningApi {
   }
 
   @override
-  Future<void> searchTracks({
+  Future<dynamic> searchTracks({
     required String userId,
     required String query,
     required String language,
@@ -62,7 +62,7 @@ class _LearningApi implements LearningApi {
     };
     final _headers = <String, dynamic>{};
     const Map<String, dynamic>? _data = null;
-    final _options = _setStreamType<void>(
+    final _options = _setStreamType<dynamic>(
       Options(method: 'GET', headers: _headers, extra: _extra)
           .compose(
             _dio.options,
@@ -72,7 +72,9 @@ class _LearningApi implements LearningApi {
           )
           .copyWith(baseUrl: _combineBaseUrls(_dio.options.baseUrl, baseUrl)),
     );
-    await _dio.fetch<void>(_options);
+    final _result = await _dio.fetch(_options);
+    final _value = _result.data;
+    return _value;
   }
 
   @override
