@@ -31,8 +31,11 @@ jobs:
           toolchain: stable
           override: true
 
+      - name: Install Flutter Rust Bridge codegen
+        run: cargo install flutter_rust_bridge_codegen
+
       - name: Generate Flutter Rust Bridge bindings
-        run: dart run flutter_rust_bridge_codegen generate
+        run: flutter_rust_bridge_codegen generate
 
       - name: Flutter analyze
         run: flutter analyze --no-pub
