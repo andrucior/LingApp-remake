@@ -58,5 +58,9 @@
     "placeholders": {
       "count": { "type": "int" }
     }
-  }
+  },
+  "chatGenerateLessonTooltip": "Generate lesson",
+  "lessonTitle": "Lesson",
+  "lessonGenerating": "Generating your lesson…",
+  "lessonFailed": "Could not generate the lesson."
 }

@@ -6,6 +6,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth_screen.dart';
 import '../features/home/presentation/home_screen.dart';
+import '../features/lesson/presentation/lesson_screen.dart';
 import '../features/llm/presentation/chat_screen.dart';
 import '../flashcard_review.dart';
 import '../spotify_player.dart';
@@ -29,18 +30,9 @@ final GoRouter appRouter = GoRouter(
     return null;
   },
   routes: [
-    GoRoute(
-      path: '/',
-      redirect: (_, __) => '/home',
-    ),
-    GoRoute(
-      path: '/auth',
-      builder: (_, __) => const AuthScreen(),
-    ),
-    GoRoute(
-      path: '/home',
-      builder: (_, __) => const HomeScreen(),
-    ),
+    GoRoute(path: '/', redirect: (_, __) => '/home'),
+    GoRoute(path: '/auth', builder: (_, __) => const AuthScreen()),
+    GoRoute(path: '/home', builder: (_, __) => const HomeScreen()),
     GoRoute(
       path: '/flashcards',
       builder: (_, __) => const FlashcardReviewScreen(),
@@ -92,14 +84,15 @@ final GoRouter appRouter = GoRouter(
         ),
       ],
     ),
+    GoRoute(path: '/chat', builder: (_, __) => const ChatScreen()),
     GoRoute(
-      path: '/chat',
-      builder: (_, __) => const ChatScreen(),
+      path: '/lessons',
+      builder: (context, state) {
+        final topic = state.uri.queryParameters['topic'] ?? '';
+        return LessonScreen(topic: topic);
+      },
     ),
-    GoRoute(
-      path: '/grammar',
-      builder: (_, __) => const ToBeDevelopedScreen(),
-    ),
+    GoRoute(path: '/grammar', builder: (_, __) => const ToBeDevelopedScreen()),
   ],
 );
 

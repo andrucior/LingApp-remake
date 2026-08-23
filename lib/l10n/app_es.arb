@@ -40,5 +40,9 @@
   "llmMessageHint": "Escribe un mensaje...",
   "llmSendButton": "Enviar",
   "llmNoModelsAvailable": "No hay modelos disponibles.",
-  "llmContextTokensLabel": "Contexto: {count} tokens"
+  "llmContextTokensLabel": "Contexto: {count} tokens",
+  "chatGenerateLessonTooltip": "Generar lección",
+  "lessonTitle": "Lección",
+  "lessonGenerating": "Generando tu lección…",
+  "lessonFailed": "No se pudo generar la lección."
 }

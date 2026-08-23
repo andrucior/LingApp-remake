@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../../core/di/injection.dart';
 import '../../../core/theme/app_colors.dart';
@@ -47,7 +48,23 @@ class _ChatViewState extends State<_ChatView> {
     return BlocBuilder<ChatCubit, ChatState>(
       builder: (context, state) {
         return GlassScaffold(
-          appBar: GlassAppBar(title: Text(l10n.llmChatTitle)),
+          appBar: GlassAppBar(
+            title: Text(l10n.llmChatTitle),
+            actions: [
+              Padding(
+                padding: const EdgeInsets.only(right: AppDimens.sm),
+                child: IconButton.filledTonal(
+                  onPressed: () => context.push('/lessons'),
+                  tooltip: l10n.chatGenerateLessonTooltip,
+                  icon: const Icon(Icons.auto_stories_rounded),
+                  style: IconButton.styleFrom(
+                    backgroundColor: Colors.white.withValues(alpha: 0.6),
+                    foregroundColor: AppColors.primaryDark,
+                  ),
+                ),
+              ),
+            ],
+          ),
           body: Padding(
             padding: const EdgeInsets.all(AppDimens.md),
             child: Column(
