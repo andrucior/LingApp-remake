@@ -3,6 +3,7 @@ import 'package:google_fonts/google_fonts.dart';
 
 import 'app_colors.dart';
 import 'app_dimens.dart';
+import 'app_theme_dark.dart';
 
 abstract final class AppTheme {
   static LinearGradient get lightGradient => AppColors.lightMeshGradient;
@@ -78,28 +79,7 @@ abstract final class AppTheme {
     );
   }
 
-  static ThemeData get dark {
-    final base = ThemeData.dark(useMaterial3: true);
-    final textTheme = GoogleFonts.plusJakartaSansTextTheme(base.textTheme);
-
-    return base.copyWith(
-      colorScheme: ColorScheme.fromSeed(
-        seedColor: AppColors.primary,
-        brightness: Brightness.dark,
-      ),
-      scaffoldBackgroundColor: const Color(0xFF0F172A),
-      textTheme: textTheme,
-      cardTheme: const CardThemeData(
-        elevation: 0,
-        margin: EdgeInsets.zero,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.all(
-            Radius.circular(AppDimens.radius),
-          ),
-        ),
-      ),
-    );
-  }
+  static ThemeData get dark => AppThemeDark.theme;
 }
 
 

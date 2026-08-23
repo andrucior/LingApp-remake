@@ -17,7 +17,7 @@ class LingApp extends StatelessWidget {
       title: 'LingApp',
       theme: AppTheme.light,
       darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.light,
+      themeMode: ThemeMode.system,
       routerConfig: appRouter,
       localizationsDelegates: const [
         AppLocalizations.delegate,
