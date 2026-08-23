@@ -5,9 +5,6 @@ import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
 /// Text input field formatted in a frosted liquid glass wrapper.
-///
-/// The [labelText] stays fully visible while the field holds focus; it never
-/// collapses out of view during the floating-label animation.
 class GlassTextField extends StatefulWidget {
   const GlassTextField({
     required this.controller,
