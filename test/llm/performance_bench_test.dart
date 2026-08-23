@@ -1,3 +1,6 @@
+// Console output is the benchmark's reporting mechanism, and logging
+// frameworks add overhead that would skew TPS measurements.
+// ignore_for_file: avoid_print
 @Tags(['benchmark'])
 library;
 

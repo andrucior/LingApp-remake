@@ -14,4 +14,7 @@ linter:
     prefer_final_fields: true
     prefer_final_locals: true
     unawaited_futures: true
+    only_throw_errors: true
+    unnecessary_late: true
+
 

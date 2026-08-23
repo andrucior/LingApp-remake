@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_app/features/llm/data/chat_engine.dart';
 import 'package:flutter_app/features/llm/data/local_model_provider.dart';
 import 'package:flutter_app/features/llm/data/model_repository.dart';
@@ -113,8 +115,8 @@ void main() {
       await cubit.loadAvailableModels();
       await cubit.selectModel(_localModel);
 
-      // We don't await sendMessage because we want to cancel while it's "running"
-      cubit.sendMessage('Long prompt');
+      // Not awaited so the generation can be cancelled while "running".
+      unawaited(cubit.sendMessage('Long prompt'));
       cubit.cancelGeneration();
 
       expect(cubit.state.isGenerating, isFalse);
