@@ -1,7 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_localizations/flutter_localizations.dart';
+import 'package:provider/provider.dart';
 
+import '../core/di/injection.dart';
 import '../core/theme/app_theme.dart';
+import '../features/flashcards/data/flashcard_repository.dart';
+import '../features/flashcards/presentation/flashcard_provider.dart';
+import '../features/lessons/presentation/lesson_provider.dart';
 import '../l10n/app_localizations.dart';
 import 'app_router.dart';
 
@@ -12,20 +17,29 @@ class LingApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp.router(
-      debugShowCheckedModeBanner: false,
-      title: 'LingApp',
-      theme: AppTheme.light,
-      darkTheme: AppTheme.dark,
-      themeMode: ThemeMode.light,
-      routerConfig: appRouter,
-      localizationsDelegates: const [
-        AppLocalizations.delegate,
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider<FlashcardProvider>(
+          create: (_) =>
+              FlashcardProvider(repository: locator.get<FlashcardRepository>()),
+        ),
+        ChangeNotifierProvider<LessonProvider>(create: (_) => LessonProvider()),
       ],
-      supportedLocales: AppLocalizations.supportedLocales,
+      child: MaterialApp.router(
+        debugShowCheckedModeBanner: false,
+        title: 'LingApp',
+        theme: AppTheme.light,
+        darkTheme: AppTheme.dark,
+        themeMode: ThemeMode.light,
+        routerConfig: appRouter,
+        localizationsDelegates: const [
+          AppLocalizations.delegate,
+          GlobalMaterialLocalizations.delegate,
+          GlobalWidgetsLocalizations.delegate,
+          GlobalCupertinoLocalizations.delegate,
+        ],
+        supportedLocales: AppLocalizations.supportedLocales,
+      ),
     );
   }
 }
