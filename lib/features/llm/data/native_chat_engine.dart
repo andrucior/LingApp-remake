@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import '../../../src/rust/api/generation.dart' as rust;
 import '../../../src/rust/api/simple.dart' as rust;
+import '../domain/llm_message.dart';
 import 'chat_engine.dart';
 
 /// A [ChatEngine] that uses the native Rust LLM backend.
@@ -47,16 +49,23 @@ class NativeChatEngine implements ChatEngine {
   }
 
   @override
-  Stream<String> generate(String prompt, GenParams params) async* {
+  Stream<String> generate(List<LlmMessage> messages, GenParams params) async* {
     if (!_initialized || _loadedModelPath == null) {
       yield 'Model not loaded';
       return;
     }
 
     try {
-      // Call the native generate function and subscribe to the stream
+      // Roles are sent as-is; Rust applies the model's chat template.
       final generationStream = await rust.generate(
-        prompt: prompt,
+        messages: messages
+            .map(
+              (message) => rust.ChatMessage(
+                role: message.role.name,
+                content: message.text,
+              ),
+            )
+            .toList(),
         temperature: params.temperature.toDouble(),
         topP: params.topP.toDouble(),
         maxTokens: params.maxTokens,

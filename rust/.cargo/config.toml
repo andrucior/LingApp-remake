@@ -1,0 +1,5 @@
+[build]
+# Windows MAX_PATH (260 chars) breaks MSBuild's FileTracker when the crate's
+# own target dir path gets long (deep worktree path + llama-cpp-sys-2's CMake
+# scratch dirs). Redirect to a short path to avoid FTK1011 build failures.
+target-dir = "C:/rt/fix-textfield"

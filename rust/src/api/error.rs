@@ -7,6 +7,8 @@ pub enum LlmError {
     ModelLoadFailed(String),
     /// Tokenization failed.
     TokenizationFailed,
+    /// The model has no usable chat template, so a chat prompt can't be built.
+    ChatTemplateUnavailable,
     /// Generation was cancelled.
     GenerationCancelled,
     /// Other runtime error.
@@ -19,6 +21,9 @@ impl std::fmt::Display for LlmError {
             LlmError::ModelNotLoaded => write!(f, "Model not loaded"),
             LlmError::ModelLoadFailed(msg) => write!(f, "Model load failed: {}", msg),
             LlmError::TokenizationFailed => write!(f, "Tokenization failed"),
+            LlmError::ChatTemplateUnavailable => {
+                write!(f, "Model has no chat template")
+            }
             LlmError::GenerationCancelled => write!(f, "Generation cancelled"),
             LlmError::RuntimeError(msg) => write!(f, "Runtime error: {}", msg),
         }

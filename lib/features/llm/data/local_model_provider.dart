@@ -65,13 +65,12 @@ class LocalModelProvider implements ChatProvider {
 
   @override
   Stream<String> generate(ChatRequest request) {
-    final prompt = request.messages
+    final messages = request.messages
         .where((message) => message.text.isNotEmpty)
-        .map((message) => message.text)
-        .join('\n');
+        .toList();
     final params = request.params;
     return _engine.generate(
-      prompt,
+      messages,
       GenParams(
         temperature: params.temperature,
         topP: params.topP,

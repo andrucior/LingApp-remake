@@ -1,7 +1,7 @@
-pub mod simple;
 pub mod error;
-pub mod store;
 pub mod generation;
+pub mod simple;
+pub mod store;
 
+pub use generation::{GenerationParams, MockLlmEngine};
 pub use store::ModelStore;
-pub use generation::{MockLlmEngine, GenerationParams};

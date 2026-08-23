@@ -82,26 +82,31 @@ void main() {
       verify(() => mockEngine.loadModel('/path/to/model.gguf')).called(1);
     });
 
-    test('generate joins messages into a prompt', () async {
-      final messages = [
-        const LlmMessage(role: LlmMessageRole.user, text: 'Hello'),
-        const LlmMessage(role: LlmMessageRole.assistant, text: 'Hi'),
-        const LlmMessage(role: LlmMessageRole.user, text: 'How are you?'),
-      ];
-      final request = ChatRequest(
-        messages: messages,
-        params: const ChatParams(),
+    test('generate forwards non-empty messages to the engine', () async {
+      const userHello = LlmMessage(role: LlmMessageRole.user, text: 'Hello');
+      const assistantHi = LlmMessage(
+        role: LlmMessageRole.assistant,
+        text: 'Hi',
+      );
+      const pendingReply = LlmMessage(
+        role: LlmMessageRole.assistant,
+        text: '',
+      );
+      const request = ChatRequest(
+        messages: [userHello, assistantHi, pendingReply],
+        params: ChatParams(),
       );
 
-      when(() => mockEngine.generate(any<String>(), any<GenParams>()))
-          .thenAnswer((_) => Stream.fromIterable(['Fine', ' thank', ' you']));
+      when(() => mockEngine.generate(any(), any<GenParams>())).thenAnswer(
+        (_) => Stream.fromIterable(['Fine', ' thank', ' you']),
+      );
 
       final result = await provider.generate(request).toList();
 
       expect(result.join(), 'Fine thank you');
-      final expectedPrompt = 'Hello\nHi\nHow are you?';
-      verify(() => mockEngine.generate(expectedPrompt, any<GenParams>()))
-          .called(1);
+      verify(
+        () => mockEngine.generate([userHello, assistantHi], any<GenParams>()),
+      ).called(1);
     });
   });
 }

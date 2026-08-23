@@ -1,4 +1,4 @@
-use super::generation::{MockLlmEngine, GenerationParams};
+use super::generation::{ChatMessage, GenerationParams, MockLlmEngine};
 use super::store::ModelStore;
 use crate::frb_generated::StreamSink;
 use std::sync::{Arc, Mutex, OnceLock};
@@ -45,13 +45,11 @@ pub fn unload_model() {
     }
 }
 
-/// Generates text from a prompt as a stream of string chunks.
-///
-/// The stream produces tokens (as strings) one at a time until generation
-/// completes or the stream is cancelled.
+/// Generates a reply to `messages` as a stream of token chunks, applying the
+/// loaded model's own chat template before generation.
 #[flutter_rust_bridge::frb(stream_dart_await)]
 pub async fn generate(
-    prompt: String,
+    messages: Vec<ChatMessage>,
     temperature: f32,
     top_p: f32,
     max_tokens: i32,
@@ -66,6 +64,6 @@ pub async fn generate(
             max_tokens,
             context_size,
         };
-        let _ = engine.generate(prompt, params, sink);
+        let _ = engine.generate(messages, params, sink);
     }
 }

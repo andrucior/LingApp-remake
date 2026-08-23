@@ -30,5 +30,33 @@
   "browseVideos": "Browse videos",
   "grammarRules": "Grammar rules",
   "underDevelopment": "This feature is under development.",
-  "errorOccurred": "Something went wrong. Please try again."
+  "errorOccurred": "Something went wrong. Please try again.",
+  "llmChatTitle": "LLM Chat",
+  "llmModelSectionTitle": "Model",
+  "llmLoadedModelLabel": "Loaded model: {model}",
+  "@llmLoadedModelLabel": {
+    "placeholders": {
+      "model": { "type": "String" }
+    }
+  },
+  "llmNoModelLoaded": "None",
+  "llmSelectedModelLabel": "Selected: {model}",
+  "@llmSelectedModelLabel": {
+    "placeholders": {
+      "model": { "type": "String" }
+    }
+  },
+  "llmChooseModelPrompt": "Choose a model to use",
+  "llmChooseModelButton": "Choose model",
+  "llmEmptyConversationHint": "Type a message to start the conversation.",
+  "llmLoadModelHint": "Load a model to start typing...",
+  "llmMessageHint": "Type a message...",
+  "llmSendButton": "Send",
+  "llmNoModelsAvailable": "No models available.",
+  "llmContextTokensLabel": "Context: {count} tokens",
+  "@llmContextTokensLabel": {
+    "placeholders": {
+      "count": { "type": "int" }
+    }
+  }
 }
