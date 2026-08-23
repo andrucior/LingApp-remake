@@ -1,6 +1,6 @@
 include: package:flutter_lints/flutter.yaml
 analyzer:
-  exclude: [lib/src/rust/**]
+  exclude: [lib/src/rust/**, rust_builder/**, build/**, android/**, ios/**, web/**, windows/**, macos/**, linux/**, "**/*.g.dart"]
 
 linter:
   rules:

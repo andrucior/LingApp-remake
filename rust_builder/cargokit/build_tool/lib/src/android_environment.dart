@@ -163,6 +163,17 @@ class AndroidEnvironment {
       '_CARGOKIT_NDK_LINK_TARGET': targetArg,
       '_CARGOKIT_NDK_LINK_CLANG': ccValue,
       'CARGOKIT_TOOL_TEMP_DIR': toolTempDir,
+      // Inject NDK paths for Rust crates that need them during build-script execution
+      'ANDROID_NDK': ndkPath,
+      'ANDROID_NDK_ROOT': ndkPath,
+      'ANDROID_NDK_HOME': ndkPath,
+      'NDK_ROOT': ndkPath,
+      // Force CMake to use Ninja and the Android Toolchain to avoid MSVC conflict on Windows
+      'CMAKE_GENERATOR': 'Ninja',
+      'CMAKE_TOOLCHAIN_FILE':
+          path.join(ndkPath, 'build', 'cmake', 'android.toolchain.cmake'),
+      'ANDROID_ABI': target.android!,
+      'ANDROID_PLATFORM': 'android-$minSdkVersion',
     };
   }
 

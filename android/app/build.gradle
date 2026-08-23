@@ -10,8 +10,8 @@ plugins {
 
 android {
     namespace = "com.example.flutter_app"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    compileSdk 36
+    ndkVersion "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_1_8
@@ -28,10 +28,19 @@ android {
         // You can update the following values to match your application needs.
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         minSdk = flutter.minSdkVersion
-        targetSdk = flutter.targetSdkVersion
+        targetSdk 36
         versionCode = flutter.versionCode
         versionName = flutter.versionName
         minSdkVersion flutter.minSdkVersion
+        ndk {
+            stl "c++_shared"
+        }
+    }
+
+    sourceSets {
+        main {
+            jniLibs.srcDirs += ["${project.buildDir}/generated/jniLibs"]
+        }
     }
 
     buildTypes {
@@ -45,4 +54,34 @@ android {
 
 flutter {
     source = "../.."
+}
+
+// Ensure libc++_shared.so is bundled for Rust/Llama.cpp
+task copyStl(type: Copy) {
+    def ndkDir = android.ndkDirectory
+    if (ndkDir != null) {
+        def host = "windows-x86_64"
+        def stlPaths = [
+            "aarch64-linux-android": "arm64-v8a",
+            "arm-linux-androideabi": "armeabi-v7a",
+            "i686-linux-android": "x86",
+            "x86_64-linux-android": "x86_64"
+        ]
+        stlPaths.each { rustAbi, androidAbi ->
+            def src = project.file("${ndkDir}/toolchains/llvm/prebuilt/$host/sysroot/usr/lib/$rustAbi/libc++_shared.so")
+            if (src.exists()) {
+                from(src) {
+                    into androidAbi
+                }
+            }
+        }
+        into "${project.buildDir}/generated/jniLibs"
+    }
+}
+
+// Declare explicit dependencies to satisfy Gradle 8 validation
+tasks.configureEach { task ->
+    if (task.name.contains("merge") && task.name.contains("JniLibFolders")) {
+        task.dependsOn copyStl
+    }
 }

@@ -27,7 +27,7 @@
 | `ModelInfo` | url/sha256/sizeBytes/arch/contextLength | Local-file-centric; no notion of "provider type". |
 | `ChatCubit.selectModel` | downloads → `_engine.loadModel(path)` | Tied to local download flow; can't branch to API. |
 | DI (`injection.dart`) | `StubChatEngine` only | Real native engine not wired; no provider registry. |
-| Native Rust | `generate()` is `todo!()` | Generation loop unimplemented. |
+| Native Rust | `generate()` implemented, applies the model's chat template (§4.1) | Remote path still Dart-only, as designed. |
 
 ## 3. Proposed architecture
 
@@ -53,7 +53,8 @@ presentation/                 (unchanged contract)
 ```dart
 abstract class ChatProvider {
   Future<void> initialize();
-  Future<void> loadModel(ChatModelDescriptor model);
+  Future<void> loadModel(ChatModelDescriptor model,
+      {void Function(double progress)? onProgress});
   Future<void> unloadModel();
   Stream<String> generate(ChatRequest request);
   void cancel();
@@ -67,41 +68,51 @@ abstract class ChatProvider {
 - `loadModel` takes a **`ChatModelDescriptor`**, not a path. This is the key
   generalization.
 
-### 3.2 `ChatModelDescriptor` (replaces `ModelInfo`)
+### 3.2 `ChatModelDescriptor` (sealed local/remote types)
+
+`ModelInfo` was replaced by a `sealed class ChatModelDescriptor` with two
+concrete subtypes. Because the two kinds expose different data, the compiler
+enforces that local-only fields are only reachable on a local model — no
+nullable fields, no `!`. An exhaustive `switch` routes by concrete type.
 
 ```dart
 enum ChatModelBackend { local, remote }
 
-class ChatModelDescriptor {
-  final String id;              // stable identifier, e.g. "gemma-3-1b-it"
+sealed class ChatModelDescriptor {
+  final String id;            // stable identifier, e.g. "gemma-3-1b-it"
   final String name;
-  final ChatModelBackend backend;
-  // local fields (nullable when remote)
-  final String? fileUrl;        // download source
-  final String? sha256;
-  final int? sizeBytes;
-  // remote fields (nullable when local)
-  final String? remoteModelId;  // e.g. "my-ft-model-v3"
-  final String? baseUrl;        // optional override
-  final String? apiKeyEnv;      // key name, never the value
   final int contextLength;
-  final String? chatTemplate;   // optional, for remote / fine-tuned
+  final String? chatTemplate; // shared optional field
+  ChatModelBackend get backend;
+  factory ChatModelDescriptor.fromJson(Map<String, dynamic> json); // picks subtype
+}
+
+class LocalChatModelDescriptor extends ChatModelDescriptor {
+  final String fileUrl; // non-null: download source
+  final String sha256;
+  final int sizeBytes;
+  String get fileName;
+}
+
+class RemoteChatModelDescriptor extends ChatModelDescriptor {
+  final String remoteModelId;      // e.g. "my-ft-model-v3"
+  final String? baseUrl;           // optional override
+  final String? apiKeyEnv;         // key name, never the value
 }
 ```
 
-`ModelInfo` becomes `ChatModelDescriptor` (or gains a `backend` field plus
-optional remote fields). A single manifest (`model_manifest.json`) lists
-both kinds; each entry self-describes how to run it. **This is the core of
-"easy switching"**: the picker shows all entries, the factory reads `backend`,
-and routes accordingly.
+A single manifest (`model_manifest.json`) lists both kinds; each entry
+self-describes how to run it. **This is the core of "easy switching"**: the
+picker shows all entries, the factory switches on the concrete kind, and
+routes accordingly.
 
 ### 3.3 Provider factory (the switchboard)
 
 ```dart
-ChatProvider providerFor(ChatModelDescriptor m) => switch (m.backend) {
-  ChatModelBackend.local  => locator.get<LocalModelProvider>(),
-  ChatModelBackend.remote => locator.get<RemoteChatProvider>(),
-};
+ChatProvider forModel(ChatModelDescriptor m) {
+  if (m is LocalChatModelDescriptor) return localProvider;
+  return remoteProvider ?? throw UnsupportedError('...');
+}
 ```
 
 - `LocalModelProvider` = current `ChatEngine` (FRB / llama.cpp) +
@@ -122,17 +133,40 @@ ChatProvider providerFor(ChatModelDescriptor m) => switch (m.backend) {
 
 ## 4. Local native engine (Rust) — completing the loop
 
-Finish the `todo!()` in `api/generation.rs`:
+The generation loop in `api/generation.rs` is implemented:
 
 1. Hold `MODEL_STORE` only to fetch the model, not across generation.
-2. Tokenize prompt → decode/sample/detokenize loop up to `max_tokens`,
-   stopping on EOS.
-3. Return the generated string (or stream via an FRB stream sink).
+2. Build the prompt from the conversation, decode/sample/detokenize loop up
+   to `max_tokens`, stopping on EOG.
+3. Stream the generated string via an FRB stream sink.
 4. Keep `backend.rs` (single lazy `LlamaBackend`), `sampler.rs`, `store.rs`;
-   add typed errors in `error.rs`.
+   typed errors live in `error.rs`.
 
 Rust stays purely local; remote handling lives entirely in Dart. Don't
 overbuild the FFI — one `generate` + handle is enough.
+
+### 4.1 Chat templating
+
+`generate` takes `messages: Vec<ChatMessage>` (`{ role, content }`, mirrored
+from Dart's `LlmMessage`), **not** a raw prompt string. Instruct models
+(Gemma-3-*-it, Qwen2.5-*-Instruct, …) expect their turns wrapped in a
+model-specific template (e.g. Gemma's `<start_of_turn>user\n...`); feeding
+them unformatted, concatenated text makes them treat it as a document to
+continue rather than a chat turn to respond to, so they'll often just echo
+or continue the input instead of answering.
+
+To avoid hardcoding one template per architecture, `generate` reads the
+template baked into the loaded GGUF itself via `LlamaModel::chat_template`
+and renders it with `LlamaModel::apply_chat_template(&template, &messages,
+add_ass: true)` (from `llama_cpp_2`). This is generic across every
+architecture in `model_manifest.json` as long as the GGUF embeds a
+`tokenizer.chat_template` — true for all current manifest entries. A model
+with no embedded template fails generation with `LlmError::
+ChatTemplateUnavailable` rather than silently degrading to raw-text mode.
+`ChatModelDescriptor.chatTemplate` in the manifest is reserved for
+overriding this (e.g. `LlamaChatTemplate::new("chatml")` for a GGUF that
+omits its template) but is not consumed by Rust yet — currently unset
+manifest entries always use the model's own embedded template.
 
 ## 5. MLOps readiness
 
@@ -155,20 +189,22 @@ overbuild the FFI — one `generate` + handle is enough.
 ## 6. Implementation phases
 
 ### Phase 0 — Stable manifest & domain model (foundation)
-- [ ] Add `backend` + remote fields to the model model; introduce
-      `ChatModelBackend`.
-- [ ] Rename/generalize `ModelInfo` → `ChatModelDescriptor` (update
-      `ModelRepository`, manifest parsing).
-- [ ] Introduce `ChatProvider`, `ChatRequest`, `ChatParams` in domain.
-- [ ] Tests: descriptor JSON round-trip; local-vs-remote discrimination.
+- [x] Introduce `ChatModelBackend`; replace nullable `ModelInfo` with a
+      `sealed` local/remote `ChatModelDescriptor`.
+- [x] Generalize `ModelInfo` → `ChatModelDescriptor` (update `ModelRepository`,
+      manifest parsing).
+- [x] Introduce `ChatProvider`, `ChatRequest`, `ChatParams` in domain.
+- [x] Tests: descriptor JSON round-trip; local-vs-remote discrimination.
 
 ### Phase 1 — Local path (unblocks existing UI)
-- [ ] Implement the Rust generation loop (`generate`); run
-      `cargo fmt/clippy/test`.
-- [ ] Regenerate FRB bindings (`flutter_rust_bridge_codegen generate`).
-- [ ] Implement `LocalModelProvider` wrapping the FRB engine + download logic.
-- [ ] Implement `ProviderFactory`; wire the `local` branch.
-- [ ] Refactor `ChatCubit` to use `ChatProvider`; keep the UI as-is.
+- [x] Implement the Rust generation loop (`generate`), applying the model's
+      chat template (§4.1); run `cargo fmt/clippy/test`.
+- [x] Regenerate FRB bindings (`flutter_rust_bridge_codegen generate`).
+- [x] Implement `LocalModelProvider` (adapts `ChatEngine` + download logic to
+      the provider contract).
+- [x] Implement `ProviderFactory`; wire the `local` branch.
+- [x] Refactor `ChatCubit` to use `ChatProvider` via the factory; keep UI
+      as-is.
 - [ ] Widget/integration smoke test on device (load Gemma-3-1B, send message).
 
 ### Phase 2 — Remote path

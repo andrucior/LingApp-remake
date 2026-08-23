@@ -8,15 +8,16 @@ abstract interface class VideoRepository {
 }
 
 class BackendVideoRepository implements VideoRepository {
-  BackendVideoRepository({required LearningApi api}) : _api = api;
+  BackendVideoRepository({required this._api});
 
   final LearningApi _api;
   @override
   Future<List<VideoSearchResult>> search(String query, String language) async {
     final result = await _api.searchVideos(
-        query: query,
-        language: language,
-        maxResults: AppConfig.searchResultLimit);
+      query: query,
+      language: language,
+      maxResults: AppConfig.searchResultLimit,
+    );
     return result
         .whereType<Map<String, dynamic>>()
         .map(VideoSearchDto.fromJson)

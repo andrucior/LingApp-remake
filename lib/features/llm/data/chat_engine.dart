@@ -1,5 +1,7 @@
 import 'dart:async';
 
+import '../domain/llm_message.dart';
+
 /// Generation parameters for the local LLM backend.
 class GenParams {
   const GenParams({
@@ -26,8 +28,10 @@ abstract class ChatEngine {
   /// Releases any resources associated with the loaded model.
   Future<void> unloadModel();
 
-  /// Generates assistant text as a stream of token chunks.
-  Stream<String> generate(String prompt, GenParams params);
+  /// Generates assistant text as a stream of token chunks for [messages].
+  /// Implementations format [messages] into a prompt themselves (e.g. via a
+  /// chat template) — callers pass the raw conversation, not a string.
+  Stream<String> generate(List<LlmMessage> messages, GenParams params);
 
   /// Cancels an ongoing generation stream.
   void cancel();
@@ -56,7 +60,7 @@ class StubChatEngine implements ChatEngine {
   }
 
   @override
-  Stream<String> generate(String prompt, GenParams params) async* {
+  Stream<String> generate(List<LlmMessage> messages, GenParams params) async* {
     _cancelled = false;
     final response = <String>[
       'Przygotowuję',

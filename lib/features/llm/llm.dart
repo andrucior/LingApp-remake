@@ -1,6 +1,9 @@
 export 'data/chat_engine.dart';
+export 'data/local_model_provider.dart';
 export 'data/model_repository.dart';
+export 'data/provider_factory.dart';
+export 'domain/chat_model_descriptor.dart';
+export 'domain/chat_provider.dart';
 export 'domain/llm_message.dart';
-export 'domain/model_info.dart';
 export 'presentation/chat_cubit.dart';
 export 'presentation/chat_screen.dart';

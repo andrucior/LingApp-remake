@@ -27,5 +27,18 @@
   "browseVideos": "Ver vídeos",
   "grammarRules": "Reglas gramaticales",
   "underDevelopment": "Esta función está en desarrollo.",
-  "errorOccurred": "Algo salió mal. Inténtalo de nuevo."
+  "errorOccurred": "Algo salió mal. Inténtalo de nuevo.",
+  "llmChatTitle": "Chat LLM",
+  "llmModelSectionTitle": "Modelo",
+  "llmLoadedModelLabel": "Modelo cargado: {model}",
+  "llmNoModelLoaded": "Ninguno",
+  "llmSelectedModelLabel": "Seleccionado: {model}",
+  "llmChooseModelPrompt": "Elige un modelo para usar",
+  "llmChooseModelButton": "Elegir modelo",
+  "llmEmptyConversationHint": "Escribe un mensaje para iniciar la conversación.",
+  "llmLoadModelHint": "Carga un modelo para empezar a escribir...",
+  "llmMessageHint": "Escribe un mensaje...",
+  "llmSendButton": "Enviar",
+  "llmNoModelsAvailable": "No hay modelos disponibles.",
+  "llmContextTokensLabel": "Contexto: {count} tokens"
 }
