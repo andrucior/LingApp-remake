@@ -4,6 +4,7 @@ import 'package:firebase_auth/firebase_auth.dart';
 import 'package:get_it/get_it.dart';
 
 import '../../auth_service.dart';
+import '../../features/flashcards/data/flashcard_generation_service.dart';
 import '../../features/flashcards/data/flashcard_repository.dart';
 import '../../features/flashcards/presentation/flashcard_bloc.dart';
 import '../../features/llm/data/chat_engine.dart';
@@ -34,6 +35,11 @@ Future<void> configureDependencies() async {
       () => FirestoreFlashcardRepository(
         auth: locator.get<FirebaseAuth>(),
         firestore: locator.get<FirebaseFirestore>(),
+      ),
+    )
+    ..registerLazySingleton<FlashcardGenerationService>(
+      () => LlmFlashcardGenerationService(
+        provider: locator.get<LocalModelProvider>(),
       ),
     )
     ..registerLazySingleton<MusicRepository>(
