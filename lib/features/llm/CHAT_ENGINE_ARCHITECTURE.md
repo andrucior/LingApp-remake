@@ -27,7 +27,7 @@
 | `ModelInfo` | url/sha256/sizeBytes/arch/contextLength | Local-file-centric; no notion of "provider type". |
 | `ChatCubit.selectModel` | downloads → `_engine.loadModel(path)` | Tied to local download flow; can't branch to API. |
 | DI (`injection.dart`) | `StubChatEngine` only | Real native engine not wired; no provider registry. |
-| Native Rust | `generate()` is `todo!()` | Generation loop unimplemented. |
+| Native Rust | `generate()` implemented, applies the model's chat template (§4.1) | Remote path still Dart-only, as designed. |
 
 ## 3. Proposed architecture
 
@@ -133,17 +133,40 @@ ChatProvider forModel(ChatModelDescriptor m) {
 
 ## 4. Local native engine (Rust) — completing the loop
 
-Finish the `todo!()` in `api/generation.rs`:
+The generation loop in `api/generation.rs` is implemented:
 
 1. Hold `MODEL_STORE` only to fetch the model, not across generation.
-2. Tokenize prompt → decode/sample/detokenize loop up to `max_tokens`,
-   stopping on EOS.
-3. Return the generated string (or stream via an FRB stream sink).
+2. Build the prompt from the conversation, decode/sample/detokenize loop up
+   to `max_tokens`, stopping on EOG.
+3. Stream the generated string via an FRB stream sink.
 4. Keep `backend.rs` (single lazy `LlamaBackend`), `sampler.rs`, `store.rs`;
-   add typed errors in `error.rs`.
+   typed errors live in `error.rs`.
 
 Rust stays purely local; remote handling lives entirely in Dart. Don't
 overbuild the FFI — one `generate` + handle is enough.
+
+### 4.1 Chat templating
+
+`generate` takes `messages: Vec<ChatMessage>` (`{ role, content }`, mirrored
+from Dart's `LlmMessage`), **not** a raw prompt string. Instruct models
+(Gemma-3-*-it, Qwen2.5-*-Instruct, …) expect their turns wrapped in a
+model-specific template (e.g. Gemma's `<start_of_turn>user\n...`); feeding
+them unformatted, concatenated text makes them treat it as a document to
+continue rather than a chat turn to respond to, so they'll often just echo
+or continue the input instead of answering.
+
+To avoid hardcoding one template per architecture, `generate` reads the
+template baked into the loaded GGUF itself via `LlamaModel::chat_template`
+and renders it with `LlamaModel::apply_chat_template(&template, &messages,
+add_ass: true)` (from `llama_cpp_2`). This is generic across every
+architecture in `model_manifest.json` as long as the GGUF embeds a
+`tokenizer.chat_template` — true for all current manifest entries. A model
+with no embedded template fails generation with `LlmError::
+ChatTemplateUnavailable` rather than silently degrading to raw-text mode.
+`ChatModelDescriptor.chatTemplate` in the manifest is reserved for
+overriding this (e.g. `LlamaChatTemplate::new("chatml")` for a GGUF that
+omits its template) but is not consumed by Rust yet — currently unset
+manifest entries always use the model's own embedded template.
 
 ## 5. MLOps readiness
 
@@ -174,9 +197,9 @@ overbuild the FFI — one `generate` + handle is enough.
 - [x] Tests: descriptor JSON round-trip; local-vs-remote discrimination.
 
 ### Phase 1 — Local path (unblocks existing UI)
-- [ ] Implement the Rust generation loop (`generate`); run
-      `cargo fmt/clippy/test`.
-- [ ] Regenerate FRB bindings (`flutter_rust_bridge_codegen generate`).
+- [x] Implement the Rust generation loop (`generate`), applying the model's
+      chat template (§4.1); run `cargo fmt/clippy/test`.
+- [x] Regenerate FRB bindings (`flutter_rust_bridge_codegen generate`).
 - [x] Implement `LocalModelProvider` (adapts `ChatEngine` + download logic to
       the provider contract).
 - [x] Implement `ProviderFactory`; wire the `local` branch.

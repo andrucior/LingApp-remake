@@ -25,11 +25,15 @@ jobs:
       - name: Generate localizations
         run: flutter pub run intl_utils:generate
 
+      - name: Generate Dart code (build_runner)
+        run: dart run build_runner build --delete-conflicting-outputs
+
       - name: Setup Rust toolchain
         uses: actions-rs/toolchain@v1
         with:
           toolchain: stable
           override: true
+          components: llvm-tools-preview
 
       - name: Install Flutter Rust Bridge codegen
         run: cargo install flutter_rust_bridge_codegen
@@ -43,12 +47,27 @@ jobs:
       - name: Build Flutter APK
         run: flutter build apk --no-pub
 
-      - name: Run Rust tests
+      - name: Install cargo-llvm-cov
+        run: cargo install cargo-llvm-cov --locked
+
+      - name: Run Rust tests with coverage
         run: |
           cd rust
           cargo fmt --check
-          cargo test
+          cargo llvm-cov --lcov --output-path lcov.info
 
-      - name: Run Flutter tests
-        run: flutter test --no-pub --exclude-tags benchmark
+      - name: Upload Rust coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: rust-coverage
+          path: rust/lcov.info
+
+      - name: Run Flutter tests with coverage
+        run: flutter test --no-pub --exclude-tags benchmark --coverage
+
+      - name: Upload Flutter coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: flutter-coverage
+          path: coverage/lcov.info
 

@@ -98,8 +98,11 @@ or the native LLM engine FFI surface, update the document in the same change.
 * **Library Organization:** Group related libraries in the same folder.
 * **API Documentation:** Add documentation comments to all public APIs,
   including classes, constructors, methods, and top-level functions.
-* **Comments:** Write clear comments for complex or non-obvious code. Avoid
-  over-commenting.
+* **Comments:** Prefer self-explanatory code (clear names, small functions)
+  over comments. Add a comment only to explain something non-obvious — a
+  hidden constraint, a subtle invariant, the reason for a workaround — never
+  to restate what the code already says. Keep comments short: one line where
+  possible, and avoid multi-paragraph comment blocks.
 * **Trailing Comments:** Don't add trailing comments.
 * **Async/Await:** Ensure proper use of `async`/`await` for asynchronous
   operations with robust error handling.

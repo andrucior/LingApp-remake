@@ -1,4 +1,4 @@
 pub mod api;
-mod frb_generated;
 mod backend;
+mod frb_generated;
 mod sampler;

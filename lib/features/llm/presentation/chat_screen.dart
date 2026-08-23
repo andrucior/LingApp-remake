@@ -7,6 +7,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/glass_scaffold.dart';
+import '../../../l10n/app_localizations.dart';
 import '../domain/llm_message.dart';
 import 'chat_cubit.dart';
 
@@ -41,35 +42,21 @@ class _ChatViewState extends State<_ChatView> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
+
     return BlocBuilder<ChatCubit, ChatState>(
       builder: (context, state) {
         return GlassScaffold(
-          appBar: const GlassAppBar(
-            title: Text('LLM Chat'),
-          ),
+          appBar: GlassAppBar(title: Text(l10n.llmChatTitle)),
           body: Padding(
             padding: const EdgeInsets.all(AppDimens.md),
             child: Column(
               children: [
-                _buildModelStatus(context, state),
+                _buildModelStatus(context, state, l10n),
                 const SizedBox(height: AppDimens.md),
                 Expanded(child: _buildMessageList(state)),
                 const SizedBox(height: AppDimens.sm),
-                _buildInputRow(context, state),
-                if (state.isGenerating)
-                  Padding(
-                    padding: const EdgeInsets.only(top: AppDimens.sm),
-                    child: Row(
-                      children: [
-                        const Expanded(child: LinearProgressIndicator()),
-                        const SizedBox(width: AppDimens.sm),
-                        ElevatedButton(
-                          onPressed: context.read<ChatCubit>().cancelGeneration,
-                          child: const Text('Cancel'),
-                        ),
-                      ],
-                    ),
-                  ),
+                _buildInputRow(context, state, l10n),
               ],
             ),
           ),
@@ -78,36 +65,40 @@ class _ChatViewState extends State<_ChatView> {
     );
   }
 
-  Widget _buildModelStatus(BuildContext context, ChatState state) {
+  Widget _buildModelStatus(
+    BuildContext context,
+    ChatState state,
+    AppLocalizations l10n,
+  ) {
     final selectedModel = state.selectedModel;
-    final loadedLabel = state.loadedModel?.name ?? 'Brak';
+    final loadedLabel = state.loadedModel?.name ?? l10n.llmNoModelLoaded;
 
     return GlassCard(
       padding: const EdgeInsets.all(AppDimens.md),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Text(
-            'Model',
-            style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
+          Text(
+            l10n.llmModelSectionTitle,
+            style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 16),
           ),
           const SizedBox(height: AppDimens.sm),
-          Text('Załadowany model: $loadedLabel'),
+          Text(l10n.llmLoadedModelLabel(loadedLabel)),
           const SizedBox(height: AppDimens.sm),
           Row(
             children: [
               Expanded(
                 child: Text(
                   selectedModel != null
-                      ? 'Wybrano: ${selectedModel.name}'
-                      : 'Wybierz model do użycia',
+                      ? l10n.llmSelectedModelLabel(selectedModel.name)
+                      : l10n.llmChooseModelPrompt,
                 ),
               ),
               ElevatedButton(
                 onPressed: state.status == ChatStatus.loading
                     ? null
-                    : () => _showModelSelection(context),
-                child: const Text('Wybierz model'),
+                    : () => _showModelSelection(context, l10n),
+                child: Text(l10n.llmChooseModelButton),
               ),
             ],
           ),
@@ -131,8 +122,8 @@ class _ChatViewState extends State<_ChatView> {
 
   Widget _buildMessageList(ChatState state) {
     if (state.messages.isEmpty) {
-      return const Center(
-        child: Text('Wprowadź tekst, aby rozpocząć rozmowę.'),
+      return Center(
+        child: Text(AppLocalizations.of(context)!.llmEmptyConversationHint),
       );
     }
 
@@ -141,6 +132,11 @@ class _ChatViewState extends State<_ChatView> {
       itemBuilder: (context, index) {
         final message = state.messages[index];
         final isUser = message.role == LlmMessageRole.user;
+        final isPendingAssistantReply =
+            !isUser &&
+            message.text.isEmpty &&
+            state.isGenerating &&
+            index == state.messages.length - 1;
         return Align(
           alignment: isUser ? Alignment.centerRight : Alignment.centerLeft,
           child: Container(
@@ -152,19 +148,27 @@ class _ChatViewState extends State<_ChatView> {
                   : AppColors.surface,
               borderRadius: BorderRadius.circular(16),
             ),
-            child: Text(
-              message.text,
-              style: TextStyle(
-                color: isUser ? AppColors.textPrimary : AppColors.textSecondary,
-              ),
-            ),
+            child: isPendingAssistantReply
+                ? const _TypingIndicator()
+                : Text(
+                    message.text,
+                    style: TextStyle(
+                      color: isUser
+                          ? AppColors.textPrimary
+                          : AppColors.textSecondary,
+                    ),
+                  ),
           ),
         );
       },
     );
   }
 
-  Widget _buildInputRow(BuildContext context, ChatState state) {
+  Widget _buildInputRow(
+    BuildContext context,
+    ChatState state,
+    AppLocalizations l10n,
+  ) {
     final isReady = state.loadedModel != null && !state.isGenerating;
     return Row(
       children: [
@@ -176,18 +180,24 @@ class _ChatViewState extends State<_ChatView> {
             maxLines: 5,
             decoration: InputDecoration(
               hintText: state.loadedModel == null
-                  ? 'Załaduj model, aby pisać...'
-                  : 'Wpisz wiadomość...',
+                  ? l10n.llmLoadModelHint
+                  : l10n.llmMessageHint,
               border: const OutlineInputBorder(),
             ),
             onSubmitted: (_) => _sendMessage(context),
           ),
         ),
         const SizedBox(width: AppDimens.sm),
-        ElevatedButton(
-          onPressed: isReady ? () => _sendMessage(context) : null,
-          child: const Text('Wyślij'),
-        ),
+        state.isGenerating
+            ? IconButton.filled(
+                onPressed: context.read<ChatCubit>().cancelGeneration,
+                tooltip: l10n.cancel,
+                icon: const Icon(Icons.stop_rounded),
+              )
+            : ElevatedButton(
+                onPressed: isReady ? () => _sendMessage(context) : null,
+                child: Text(l10n.llmSendButton),
+              ),
       ],
     );
   }
@@ -202,7 +212,10 @@ class _ChatViewState extends State<_ChatView> {
     _messageController.clear();
   }
 
-  Future<void> _showModelSelection(BuildContext context) async {
+  Future<void> _showModelSelection(
+    BuildContext context,
+    AppLocalizations l10n,
+  ) async {
     await showModalBottomSheet<void>(
       context: context,
       builder: (BuildContext sheetContext) {
@@ -211,9 +224,9 @@ class _ChatViewState extends State<_ChatView> {
           child: BlocBuilder<ChatCubit, ChatState>(
             builder: (context, state) {
               if (state.availableModels.isEmpty) {
-                return const Padding(
-                  padding: EdgeInsets.all(AppDimens.md),
-                  child: Center(child: Text('Brak dostępnych modeli.')),
+                return Padding(
+                  padding: const EdgeInsets.all(AppDimens.md),
+                  child: Center(child: Text(l10n.llmNoModelsAvailable)),
                 );
               }
 
@@ -228,7 +241,9 @@ class _ChatViewState extends State<_ChatView> {
                   return ListTile(
                     title: Text(model.name),
                     subtitle: Text(
-                        '${model.id} • ${model.contextLength} tokenów'),
+                      '${model.id} • '
+                      '${l10n.llmContextTokensLabel(model.contextLength)}',
+                    ),
                     trailing: isSelected
                         ? const Icon(Icons.check_circle, color: Colors.green)
                         : null,
@@ -243,6 +258,63 @@ class _ChatViewState extends State<_ChatView> {
           ),
         );
       },
+    );
+  }
+}
+
+/// Pulsing dots shown while an assistant bubble awaits its first token.
+class _TypingIndicator extends StatefulWidget {
+  const _TypingIndicator();
+
+  @override
+  State<_TypingIndicator> createState() => _TypingIndicatorState();
+}
+
+class _TypingIndicatorState extends State<_TypingIndicator>
+    with SingleTickerProviderStateMixin {
+  late final AnimationController _controller = AnimationController(
+    vsync: this,
+    duration: const Duration(milliseconds: 900),
+  )..repeat();
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return SizedBox(
+      height: 8,
+      child: AnimatedBuilder(
+        animation: _controller,
+        builder: (context, _) {
+          return Row(
+            mainAxisSize: MainAxisSize.min,
+            children: List.generate(3, (index) => _buildDot(index)),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildDot(int index) {
+    final t = (_controller.value - index * 0.2) % 1.0;
+    final opacity = 0.3 + 0.7 * (t < 0.5 ? t * 2 : (1 - t) * 2);
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 2),
+      child: Opacity(
+        opacity: opacity.clamp(0.3, 1.0),
+        child: Container(
+          width: 8,
+          height: 8,
+          decoration: const BoxDecoration(
+            color: AppColors.textSecondary,
+            shape: BoxShape.circle,
+          ),
+        ),
+      ),
     );
   }
 }

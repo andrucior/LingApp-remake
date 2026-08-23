@@ -41,3 +41,7 @@ the code, never drift from it.
 
 - `rustfmt` defaults: 4-space indent, 100-char line limit.
 - Follow Rust API Guidelines.
+- Comments: prefer self-explanatory code over comments. Add one only for
+  non-obvious rationale (a hidden constraint, a workaround, a subtle
+  invariant), never to restate what the code does. Keep it to one line where
+  possible; avoid multi-paragraph comment blocks.

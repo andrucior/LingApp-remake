@@ -166,7 +166,7 @@ class _FakeChatEngine implements ChatEngine {
   }
 
   @override
-  Stream<String> generate(String prompt, GenParams params) async* {
+  Stream<String> generate(List<LlmMessage> messages, GenParams params) async* {
     yield 'Hello';
     yield ' there';
     yield '!';

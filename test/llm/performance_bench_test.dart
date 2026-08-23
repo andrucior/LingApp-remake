@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter_app/features/llm/data/chat_engine.dart';
 import 'package:flutter_app/features/llm/data/native_chat_engine.dart';
+import 'package:flutter_app/features/llm/domain/llm_message.dart';
 import 'package:flutter_app/src/rust/frb_generated.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -30,14 +31,19 @@ void main() {
         // This test assumes a model is already loaded or uses the mock if not swapped yet.
         // To measure real TPS, a GGUF must be loaded via engine.loadModel(path).
 
-        final prompt = "Explain quantum computing in simple terms.";
+        final messages = [
+          const LlmMessage(
+            role: LlmMessageRole.user,
+            text: 'Explain quantum computing in simple terms.',
+          ),
+        ];
         final params = const GenParams(maxTokens: 50);
 
         int tokenCount = 0;
         int? ttft;
         final genStopwatch = Stopwatch()..start();
 
-        final stream = engine.generate(prompt, params);
+        final stream = engine.generate(messages, params);
 
         await for (final chunk in stream) {
           if (tokenCount == 0) {

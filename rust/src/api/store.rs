@@ -1,6 +1,6 @@
-use flutter_rust_bridge::frb;
 use super::error::LlmError;
 use crate::backend::BACKEND;
+use flutter_rust_bridge::frb;
 use llama_cpp_2::model::LlamaModel;
 use std::sync::{Arc, Mutex};
 
