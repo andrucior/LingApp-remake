@@ -6,6 +6,8 @@ import 'package:get_it/get_it.dart';
 import '../../auth_service.dart';
 import '../../features/flashcards/data/flashcard_repository.dart';
 import '../../features/flashcards/presentation/flashcard_bloc.dart';
+import '../../features/lesson/data/lesson_repository.dart';
+import '../../features/lesson/presentation/lesson_cubit.dart';
 import '../../features/llm/data/chat_engine.dart';
 import '../../features/llm/data/local_model_provider.dart';
 import '../../features/llm/data/model_repository.dart';
@@ -26,7 +28,8 @@ Future<void> configureDependencies() async {
     ..registerLazySingleton<ApiClient>(() => ApiClient())
     ..registerLazySingleton<Dio>(() => locator.get<ApiClient>().dio)
     ..registerLazySingleton<LearningApi>(
-        () => locator.get<ApiClient>().learningApi)
+      () => locator.get<ApiClient>().learningApi,
+    )
     ..registerLazySingleton<FirebaseAuth>(() => FirebaseAuth.instance)
     ..registerLazySingleton<FirebaseFirestore>(() => FirebaseFirestore.instance)
     ..registerLazySingleton<AuthService>(() => AuthService())
@@ -44,6 +47,9 @@ Future<void> configureDependencies() async {
     )
     ..registerLazySingleton<VideoRepository>(
       () => BackendVideoRepository(api: locator.get<LearningApi>()),
+    )
+    ..registerLazySingleton<LessonRepository>(
+      () => const SampleLessonRepository(),
     )
     ..registerLazySingleton<ModelRepository>(
       () => DioModelRepository(locator.get<Dio>()),
@@ -66,6 +72,9 @@ Future<void> configureDependencies() async {
     )
     ..registerFactory<VideoSearchBloc>(
       () => VideoSearchBloc(locator.get<VideoRepository>()),
+    )
+    ..registerFactory<LessonCubit>(
+      () => LessonCubit(repository: locator.get<LessonRepository>()),
     )
     ..registerLazySingleton<ChatCubit>(
       () => ChatCubit(
