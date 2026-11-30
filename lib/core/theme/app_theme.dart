@@ -47,6 +47,12 @@ abstract final class AppTheme {
           horizontal: AppDimens.md,
           vertical: AppDimens.sm,
         ),
+        labelStyle: TextStyle(color: AppColors.textSecondary),
+        floatingLabelStyle: TextStyle(
+          color: AppColors.primary,
+          fontWeight: FontWeight.w600,
+        ),
+        hintStyle: TextStyle(color: AppColors.textSecondary),
         border: OutlineInputBorder(
           borderRadius: BorderRadius.all(
             Radius.circular(AppDimens.radius),

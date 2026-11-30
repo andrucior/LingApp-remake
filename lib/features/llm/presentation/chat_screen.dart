@@ -7,6 +7,7 @@ import '../../../core/theme/app_dimens.dart';
 import '../../../core/widgets/glass_app_bar.dart';
 import '../../../core/widgets/glass_card.dart';
 import '../../../core/widgets/glass_scaffold.dart';
+import '../../../core/widgets/glass_text_field.dart';
 import '../../../l10n/app_localizations.dart';
 import '../domain/llm_message.dart';
 import 'chat_cubit.dart';
@@ -173,17 +174,14 @@ class _ChatViewState extends State<_ChatView> {
     return Row(
       children: [
         Expanded(
-          child: TextField(
+          child: GlassTextField(
             controller: _messageController,
             enabled: isReady,
             minLines: 1,
             maxLines: 5,
-            decoration: InputDecoration(
-              hintText: state.loadedModel == null
-                  ? l10n.llmLoadModelHint
-                  : l10n.llmMessageHint,
-              border: const OutlineInputBorder(),
-            ),
+            hintText: state.loadedModel == null
+                ? l10n.llmLoadModelHint
+                : l10n.llmMessageHint,
             onSubmitted: (_) => _sendMessage(context),
           ),
         ),
